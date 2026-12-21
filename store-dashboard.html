@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F0B09">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jolly Jecker"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0B09;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#F6EDE4;--mu:#A89888;--or:#FF6B1A;--am:#FFB547;--rd:#FF5C6C;--gr:#5EE0A0;--grad:linear-gradient(135deg,#FF6B1A,#FFB547);--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.02em}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.32;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.o1{width:420px;height:420px;background:#FF6B1A;top:-120px;right:-80px}.o2{width:360px;height:360px;background:#B8325A;bottom:-100px;left:10%;animation-delay:-6s}
+@keyframes fl{to{transform:translate(-50px,60px) scale(1.15)}}
+aside{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(8px + var(--pb));background:rgba(15,11,9,.84);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.logo{display:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 62px;border:0;background:none;color:var(--mu);font:500 .66rem 'Inter';padding:8px 4px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s var(--ease)}
+nav button.on{color:#1a0e05;background:var(--grad);font-weight:700}
+nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.shell{position:relative;z-index:1;padding:calc(18px + var(--pt)) 16px calc(100px + var(--pb));max-width:1180px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:clamp(2rem,6vw,3.1rem);font-weight:800;line-height:1}.head p{color:var(--mu);margin-top:6px}
+.view{display:none}.view.on{display:block}.view.on>*{animation:up .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;backdrop-filter:blur(14px);margin-bottom:14px}
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}.bento .glass{margin:0}
+.stat .big{font-size:2.4rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}.stat span{color:var(--mu);font-size:.9rem}
+.btn{border:0;cursor:pointer;font:700 .92rem 'Inter';padding:12px 20px;border-radius:999px;color:#1a0e05;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .25s var(--ease);box-shadow:0 10px 30px -12px var(--or);text-decoration:none}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.55}.btn.full{width:100%}
+.btn.gh{background:var(--panel);color:var(--tx);border:1px solid var(--line);box-shadow:none}.btn.dn{background:rgba(255,92,108,.14);color:var(--rd);border:1px solid rgba(255,92,108,.35);box-shadow:none}.btn.sm{min-height:36px;padding:7px 14px;font-size:.8rem}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);flex-wrap:wrap}
+.av{width:46px;height:46px;border-radius:14px;background:var(--grad);color:#1a0e05;font:800 1.1rem 'Manrope';display:grid;place-items:center;flex:none}
+.item .m{flex:1;min-width:180px}.item strong{display:block;overflow-wrap:anywhere}.item small{color:var(--mu)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(255,181,71,.15);color:var(--am);margin:4px 6px 0 0}.chip.off{background:rgba(255,92,108,.15);color:var(--rd)}.chip.ok{background:rgba(94,224,160,.15);color:var(--gr)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{padding:34px;text-align:center;color:var(--mu);border:1.5px dashed var(--line);border-radius:20px}
+label{display:block;font-weight:700;font-size:.82rem;color:var(--mu);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:46px;transition:.25s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--or);box-shadow:0 0 0 4px rgba(255,107,26,.18)}select option{background:#1c1411}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-size:.92rem;font-weight:500}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--or);flex:none}
+.back{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}.back.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;z-index:41;right:0;bottom:0;top:0;width:min(460px,100%);background:#171009;border-left:1px solid var(--line);padding:calc(22px + var(--pt)) 22px calc(22px + var(--pb));overflow-y:auto;transform:translateX(105%);transition:transform .5s var(--ease)}
+.dr.on{transform:none}.dr h2{font-size:1.7rem;margin-bottom:4px}.x{position:absolute;right:16px;top:calc(16px + var(--pt));width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--tx);cursor:pointer;display:grid;place-items:center}
+.cm{position:fixed;z-index:60;inset:0;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}.cm.on{display:grid}
+.cm>div{background:#1c1411;border:1px solid var(--line);border-radius:26px;padding:26px;max-width:380px;width:100%;animation:pop .45s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.cm .acts{margin-top:20px}.cm .btn{flex:1}
+#toast{position:fixed;left:50%;top:calc(16px + var(--pt));transform:translate(-50%,-90px);background:#fff;color:#1a0e05;font-weight:700;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .5s var(--ease);max-width:90vw}#toast.on{transform:translate(-50%,0)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv span{color:var(--mu)}
+@media(min-width:1000px){
+ aside{top:0;bottom:0;right:auto;width:256px;padding:26px 16px;border:0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+ .logo{display:flex;align-items:center;gap:12px;padding:0 8px}.logo img,.logo i{width:44px;height:44px;border-radius:14px;object-fit:contain;background:#fff}.logo i{display:none;place-items:center;background:var(--grad);color:#1a0e05;font:800 1rem 'Manrope';font-style:normal}
+ .logo b{font:800 1.15rem 'Manrope';display:block;line-height:1}.logo small{color:var(--mu)}
+ nav{flex-direction:column;gap:6px;overflow:visible}nav button{flex:none;flex-direction:row;gap:14px;font-size:.95rem;padding:13px 16px;border-radius:16px}nav button:not(.on):hover{background:var(--panel);color:var(--tx);transform:translateX(4px)}
+ .shell{margin-left:256px;max-width:none;padding:44px 48px 60px}.bento{grid-template-columns:repeat(4,1fr)}.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}.two .glass{margin:0}
+}
+@media print{body>*:not(#dRec){display:none!important}#dRec{position:static;transform:none;width:100%;border:0;background:#fff;color:#000}#dRec .x,#dRec .btn{display:none}#dRec .kv span{color:#444}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== professional polish ===== */
+:root{--r:14px;--bd:rgba(255,255,255,.09);--sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -28px rgba(0,0,0,.75)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.03em}
+.orb{opacity:.18}
+svg.i{stroke-width:1.6}
+.btn{border-radius:var(--r);font:600 .95rem 'Inter',sans-serif;letter-spacing:-.005em;min-height:48px;padding:0 22px;color:#1a0e05;background:linear-gradient(180deg,#FFA94F,#FF7A1A);border:1px solid rgba(255,255,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 12px 26px -12px rgba(255,122,26,.8);transition:transform .2s var(--ease),box-shadow .2s,filter .2s,background .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 16px 30px -12px rgba(255,122,26,.9)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.96)}
+.btn:focus-visible{outline:2px solid #FFC98A;outline-offset:3px}
+.btn.gh,.btn.g{background:rgba(255,255,255,.055);color:var(--tx);border:1px solid rgba(255,255,255,.13);box-shadow:0 1px 0 rgba(255,255,255,.05) inset;backdrop-filter:blur(10px)}
+.btn.gh:hover,.btn.g:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.btn.dn{background:rgba(255,92,108,.1);color:#FF8A94;border:1px solid rgba(255,92,108,.32);box-shadow:none}
+.btn.dn:hover{background:rgba(255,92,108,.18)}
+.btn.w{background:#fff;color:#1f1f1f;border:1px solid #fff;box-shadow:0 12px 28px -14px rgba(255,255,255,.6)}
+.btn.p{background:linear-gradient(180deg,#FFA94F,#FF7A1A)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.5;transform:none;filter:none}
+input,select,textarea{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);min-height:48px;font-family:'Inter',sans-serif}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.2)}
+input:focus,select:focus,textarea:focus{border-color:#FF8A3D;box-shadow:0 0 0 4px rgba(255,122,26,.16);background:rgba(255,255,255,.06)}
+label{font-size:.78rem;letter-spacing:.03em;font-weight:600}
+.glass,.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh)}
+.item{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--bd);transition:background .25s,border-color .25s}
+.item:hover{transform:none;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16)}
+.av{border-radius:12px;background:linear-gradient(135deg,#FF9A3D,#F2590A);color:#fff}
+.head h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800}.head p{font-size:.95rem}
+.stat{display:flex;flex-direction:column-reverse;gap:6px}.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600}.stat .big{font-size:2.1rem}
+.chip{border-radius:8px;font-weight:600;letter-spacing:.01em;padding:3px 9px}
+.empty{border-radius:18px;border-color:rgba(255,255,255,.12)}
+.kv{padding:11px 0}
+#toast{background:#1d1511;color:var(--tx);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 24px 48px -20px #000;font-weight:600}
+.cm>div,.dr{border-color:var(--bd)}.dr{background:#140d09}
+.x{border-radius:12px}
+aside{left:10px;right:10px;bottom:calc(10px + var(--pb));border:1px solid var(--bd);border-radius:20px;background:rgba(22,14,10,.88);box-shadow:0 20px 40px -20px #000}
+nav button{border-radius:14px;font:500 .66rem 'Inter',sans-serif}
+nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
+.sl,.seg,.seg button,.opt,.st{border-radius:12px}.seg button.on,.sl.on{box-shadow:0 8px 20px -10px rgba(255,122,26,.8)}
+.wal{border:1px solid rgba(255,255,255,.28);border-radius:24px}
+@media(min-width:1000px){
+ aside{left:0;right:auto;top:0;bottom:0;border-radius:0;border-width:0 1px 0 0;background:rgba(18,11,8,.9);box-shadow:none}
+ nav button{font-size:.92rem;font-weight:500}nav button.on{box-shadow:inset 3px 0 0 #FF7A1A;border-radius:0 14px 14px 0}
+ nav button:not(.on):hover{transform:none}
+}
+</style>
+<title>Store — Jolly Jecker</title>
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-staff" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3.2 2.6 3.5 6"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="i-cust" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16c.5-1.8 1.8-2.6 3.5-2.6s3 .8 3.5 2.6M15 10h3.5M15 13.5h3.5"/></symbol>
+<symbol id="i-wal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l9-3v3"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-6.5 8-6.5s7.2 2 8 6.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+</defs></svg>
+<div class="orb o1"></div><div class="orb o2"></div>
+<aside><div class="logo"><img src="jjLogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><i>JJ</i><div><b>Jolly Jecker</b><small id="portal"></small></div></div><nav id="nav" aria-label="Main"></nav></aside>
+<div class="shell">
+<section class="view" id="v-home"><div class="head"><div><h1 id="hello">Store</h1><p>Today at the counter.</p></div></div>
+<div class="bento" id="stats" style="--i:1"></div>
+<div class="glass" style="margin-top:14px;--i:2"><h3 style="margin-bottom:12px">Quick actions</h3><div class="acts"><a class="btn" href="#recharge">Recharge a wallet</a><a class="btn gh" href="#orders">See orders</a><a class="btn gh" href="#stock">Update stock</a></div></div></section>
+
+<section class="view" id="v-recharge"><div class="head"><div><h1>Wallet recharge</h1><p>Find the customer by ID, email or mobile.</p></div></div>
+<div class="two" style="--i:1"><div class="glass"><label for="fq" style="margin-top:0">Customer ID, Google email or mobile</label>
+<div class="acts" style="flex-wrap:nowrap"><input id="fq" placeholder="e.g. 100001" autocapitalize="off"><button class="btn" id="find">Find</button></div><div id="found" style="margin-top:16px"></div><div style="margin-top:18px;text-align:center"><small style="color:var(--mu)">UPI QR for the customer to scan</small><br><img src="upiQrCode.jpg" alt="UPI QR code" style="max-width:220px;width:100%;border-radius:18px;margin-top:8px;background:#fff" onerror="this.parentNode.style.display='none'"></div></div>
+<div class="glass" id="rform" style="display:none"><h3>Recharge details</h3>
+<div class="g2"><div><label for="ra">Amount requested (₹)</label><input id="ra" type="number" inputmode="numeric" min="1" step="1"></div><div><label for="rr">Amount received (₹)</label><input id="rr" type="number" inputmode="numeric" min="1" step="1"></div>
+<div><label for="rm">Payment mode</label><select id="rm"><option value="cash">Cash</option><option value="upi">UPI</option></select></div><div><label for="rf">Receipt / UPI reference</label><input id="rf"></div></div>
+<label class="chk" style="margin-top:18px"><input type="checkbox" id="rc"><span>Customer consent: I understand that the amount credited to my Jolly Jecker wallet is a prepaid store balance for purchases and subscriptions on the Jolly Jecker platform. I acknowledge that recharges are subject to the displayed wallet terms and the applicable non-refundable policy. I have confirmed the recharge amount and the payment details.</span></label>
+<p style="color:var(--mu);font-size:.8rem;margin-top:10px">Statutory consumer rights are not affected by this consent. The owner should have the final wallet terms reviewed before launch.</p>
+<button class="btn full" id="review" style="margin-top:16px">Review recharge</button></div></div></section>
+
+<section class="view" id="v-orders"><div class="head"><div><h1>Orders</h1><p>Confirm, pack and hand to a delivery boy.</p></div></div><div class="list" id="orderList" style="--i:1"></div></section>
+<section class="view" id="v-stock"><div class="head"><div><h1>Stock</h1><p>Physical inventory per product.</p></div></div><div class="list" id="stockList" style="--i:1"></div></section>
+<section class="view" id="v-cust"><div class="head"><div><h1>Customers</h1><p>Look up delivery details.</p></div><input id="cq" placeholder="Search name, ID or phone" style="max-width:340px" aria-label="Search customers"></div><div class="list" id="custList" style="--i:1"></div></section>
+
+<section class="view" id="v-batch"><div class="head"><div><h1>Daily batch</h1><p>Turn today's subscriptions into deliveries. Safe to run twice.</p></div></div>
+<div class="two" style="--i:1"><div class="glass"><label for="bd" style="margin-top:0">Delivery date</label><input id="bd" type="date"><button class="btn full" id="genB" style="margin-top:16px">Generate deliveries</button>
+<p style="color:var(--mu);font-size:.82rem;margin-top:10px">For each due subscription this charges the wallet, reserves stock and creates a delivery order. Skipped, paused and cancelled plans are left out. Short wallets become <b>payment pending</b>, short stock becomes <b>shortage</b>. Run it again after a recharge or new stock to retry.</p><div id="bres" style="margin-top:14px"></div></div>
+<div class="glass"><h3 style="margin-bottom:12px">Next 3 days: demand vs stock</h3><div id="fc"></div></div></div></section>
+<section class="view" id="v-calls"><div class="head"><div><h1>Recharge calls</h1><p>Subscription customers whose wallet is too low. Call each one once.</p></div></div><div class="list" id="callList" style="--i:1"></div></section>
+<section class="view" id="v-profile"><div class="head"><div><h1>You</h1><p>Account and sign out.</p></div></div>
+<div class="glass" style="--i:1;max-width:520px"><div class="item" style="border:0;padding:0"><div class="av" id="pav">A</div><div class="m"><strong id="pn">—</strong><small id="pe">—</small><br><span class="chip ok" id="pr">—</span></div></div>
+<button class="btn gh full" id="pwaBtn" style="display:none;margin-bottom:12px">Install app on this device</button><button class="btn dn full" id="lo" style="margin-top:22px"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
+<p style="color:var(--mu);margin-top:20px;font-size:.85rem">Store 8420052311 · @jollyjeckeradda<br>Developed by Aarav Sinha</p></section>
+</div>
+<div class="back" id="back"></div>
+<div class="dr" id="dStock" role="dialog" aria-label="Update stock"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2 id="stT">Update stock</h2><p id="stS" style="color:var(--mu)"></p>
+<label for="stType">What happened?</label><select id="stType"><option value="receive">Goods received</option><option value="adjust">Correction (use a negative number to reduce)</option></select>
+<label for="stQ">Quantity</label><input id="stQ" type="number" inputmode="numeric" step="1"><label for="stN">Note</label><input id="stN" placeholder="Supplier, reason, invoice number">
+<button class="btn full" id="stGo" style="margin-top:22px">Save</button></div>
+<div class="dr" id="dRec" role="dialog" aria-label="Receipt"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div id="recBody"></div><button class="btn full" onclick="window.print()" style="margin-top:20px">Print receipt</button></div>
+<div class="cm" id="dlg"><div><h3 id="dt"></h3><div id="dm" style="color:var(--mu);margin-top:8px"></div><div class="acts"><button class="btn gh" id="no">Cancel</button><button class="btn" id="yes">Confirm</button></div></div></div>
+<div id="toast" role="status"></div>
+<style>
+#pwa{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(440px,calc(100% - 24px));z-index:65;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:rgba(24,16,11,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 48px -20px #000;color:#F6EDE4;font:500 .85rem/1.35 Inter,system-ui,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+#pwa.on{transform:translate(-50%,0)}#pwa img{width:42px;height:42px;border-radius:11px;flex:none}#pwa div{flex:1;min-width:0}#pwa b{display:block;font:700 .95rem Manrope,sans-serif}#pwa span{color:#A89888}
+#pwaGo{border:0;cursor:pointer;border-radius:10px;padding:0 14px;min-height:38px;font:600 .85rem Inter,system-ui,sans-serif;background:linear-gradient(180deg,#FFA94F,#FF7A1A);color:#1a0e05}
+#pwaX{border:0;background:none;color:#A89888;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px 8px}
+</style>
+<div id="pwa" role="dialog" aria-label="Install Jolly Jecker"><img src="icon-192.png" alt=""><div><b>Install Jolly Jecker</b><span id="pwaT">Add it to your home screen to open it like an app.</span></div><button id="pwaGo">Install</button><button id="pwaX" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+ var el=document.getElementById("pwa"),go=document.getElementById("pwaGo"),txt=document.getElementById("pwaT"),btn=document.getElementById("pwaBtn"),KEY="jjInstallSnooze",dp=null;
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone||!el)return;
+ var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function snoozed(){try{return Date.now()<(+localStorage.getItem(KEY)||0)}catch(e){return false}}
+ function show(){el.classList.add("on")}
+ function hide(){el.classList.remove("on")}
+ function iosMode(){go.style.display="none";txt.innerHTML="Tap the <b>Share</b> button, then <b>Add to Home Screen</b>."}
+ if(ios){iosMode();if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)});
+ addEventListener("appinstalled",function(){hide();if(btn)btn.style.display="none"});
+ go.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;hide()})};
+ document.getElementById("pwaX").onclick=function(){hide();try{localStorage.setItem(KEY,Date.now()+6048e5)}catch(e){}};
+ if(btn)btn.onclick=function(){if(dp)dp.prompt();else show()};
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,getDocs,query,where,limit,serverTimestamp,runTransaction,onSnapshot,getCountFromServer,getAggregateFromServer,sum} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAZPD4VO8Ln204WJFGbJHRnYhRUTUAPVbs",authDomain:"jollyjecker-uniworld.firebaseapp.com",projectId:"jollyjecker-uniworld",storageBucket:"jollyjecker-uniworld.firebasestorage.app",messagingSenderId:"725255683637",appId:"1:725255683637:web:5ef586d334c8617dea3b7c",measurementId:"G-PCXBSE7FD6"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),SUPER="aaravhfs@gmail.com";
+const ROLES=["employee","management"],PORTAL="Store team";
+const TABS=[["home","home","Overview"],["recharge","wal","Recharge"],["orders","bag","Orders"],["calls","staff","Recharge calls"],["batch","truck","Daily batch"],["stock","box","Stock"],["cust","cust","Customers"]];
+TABS.push(["profile","me","You"]);let me={};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("portal").textContent=PORTAL;
+$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><svg class="i"><use href="#i-${t[1]}"/></svg>${t[2]}</button>`).join("");
+function show(t){if(!TABS.some(x=>x[0]===t))t=TABS[0][0];document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));scrollTo(0,0)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.t};
+addEventListener("hashchange",()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3200)};
+const ask=(t,m,label="Confirm")=>new Promise(r=>{$("dt").textContent=t;$("dm").innerHTML=m;$("yes").textContent=label;$("dlg").classList.add("on");$("yes").onclick=()=>{$("dlg").classList.remove("on");r(true)};$("no").onclick=()=>{$("dlg").classList.remove("on");r(false)}});
+const openD=id=>{closeD();$(id).classList.add("on");$("back").classList.add("on")},closeD=()=>{document.querySelectorAll(".dr").forEach(d=>d.classList.remove("on"));$("back").classList.remove("on")};
+$("back").onclick=closeD;addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();$("dlg").classList.remove("on")}});
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openD(b.dataset.open));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeD);
+const audit=(action,id,data)=>addDoc(collection(db,"auditLogs"),{actorUid:me.uid,actorRole:me.role,action,recordId:String(id),data:data||null,createdAt:serverTimestamp()}).catch(()=>{});
+const empty=m=>`<div class="empty">${m}</div>`;
+const av=n=>`<div class="av">${esc((n||"?")[0].toUpperCase())}</div>`;
+const when=t=>t?.toDate?t.toDate().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+const getAll=async(n,l=150,...c)=>(await getDocs(query(collection(db,n),...c,limit(l)))).docs.map(d=>({id:d.id,...d.data()}));
+const newest=r=>r.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+async function run(btn,label,fn){btn.disabled=true;const t=btn.textContent;btn.textContent=label;try{await fn()}catch(e){toast(e.message&&!e.code&&e.message.length<90?e.message:"Something went wrong. Check your connection and try again.")}btn.disabled=false;btn.textContent=t}
+function csv(rows,name){const k=[...new Set(rows.flatMap(r=>Object.keys(r)))];const f=v=>`"${String(v??"").replace(/"/g,'""')}"`;const b=new Blob([[k.map(f).join(","),...rows.map(r=>k.map(x=>f(r[x])).join(","))].join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+".csv";a.click()}
+const flat=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v?.toDate?v.toDate().toISOString():(typeof v==="object"&&v?JSON.stringify(v):v)]));
+$("lo").onclick=async()=>{if(await ask("Log out?","You will need to sign in with Google again.","Log out")){await signOut(auth);location.href="index.html"}};
+
+const DEF={openTime:"07:00",cutoffTime:"22:00",slotStart:7,slotEnd:21,maxPerSlot:10,leadHours:1,tiers:[{min:0,fee:30},{min:200,fee:15},{min:500,fee:0}]};
+const h12=h=>(h%12||12)+(h%24<12?" am":" pm");
+const slotLabel=h=>h12(h)+" – "+h12(h+1);
+const feeFor=(S,sub)=>{let f=0;[...S.tiers].sort((a,b)=>a.min-b.min).forEach(t=>{if(sub>=t.min)f=t.fee});return f};
+
+/* Live updates: re-run a loader whenever a collection changes (first snapshot skipped, loaders already ran). */
+function watch(col,fn,...c){let first=true,t;return onSnapshot(query(collection(db,col),...c,limit(200)),()=>{if(first){first=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
+const CONSENT="I understand that the amount credited to my Jolly Jecker wallet is a prepaid store balance intended for purchases and subscriptions on the Jolly Jecker platform. I acknowledge that wallet recharges are subject to the displayed wallet terms and the applicable non-refundable policy. I have confirmed the recharge amount and the payment details.";
+let target=null,custs=[],boys=[],stockId=null,ords=[];
+const NEXT={pending:["confirmed","Accept"],confirmed:["packed","Mark packed"]};
+const nextOf=o=>{const f=o.fulfilment||"delivery";if(f==="delivery")return NEXT[o.status];return({pending:["confirmed","Accept"],confirmed:["ready","Mark ready"],ready:["completed",f==="dinein"?"Served":"Handed over"]})[o.status]};
+async function boot(){
+ $("hello").textContent="Hey, "+me.name.split(" ")[0];
+ const loadBoys=async()=>{try{boys=await getAll("staff",50,where("role","==","delivery"),where("status","==","active"))}catch(e){}};await loadBoys();
+ stats();orders();stock();cust();$("bd").value=dstr(new Date());forecast();calls();
+ watch("orders",()=>{orders();stats();calls()});watch("products",()=>{stock();forecast()});watch("inventory",()=>{stock();forecast()});watch("users",()=>{cust();stats()});watch("subscriptions",forecast);watch("staff",()=>{loadBoys();stats()},where("role","==","delivery"));
+}
+async function stats(){
+ const it=[["Pending orders",query(collection(db,"orders"),where("status","==","pending"))],["Packed, to assign",query(collection(db,"orders"),where("status","==","packed"))],["Customers",collection(db,"users")],["Delivery boys",query(collection(db,"staff"),where("role","==","delivery"))]];
+ $("stats").innerHTML=(await Promise.all(it.map(async([l,q])=>{let n="—";try{n=(await getCountFromServer(q)).data().count}catch(e){}return `<div class="glass stat"><b class="big">${n}</b><span>${l}</span></div>`}))).join("");
+}
+/* ---- recharge ---- */
+async function lookup(q){
+ q=q.trim();let c;
+ if(/^\d{6}$/.test(q))c=where("customerId","==",+q);else if(q.includes("@"))c=where("email","==",q.toLowerCase());else if(/^\d{10}$/.test(q))c=where("phone","==",q);else throw new Error("Enter a 6-digit ID, a Google email or a 10-digit mobile.");
+ const r=await getAll("users",2,c);if(!r.length)throw new Error("No customer found.");
+ const w=await getDoc(doc(db,"wallets",String(r[0].customerId)));
+ return{...r[0],balance:w.exists()?w.data().balance:0};
+}
+$("find").onclick=e=>run(e.target,"Finding…",async()=>{target=null;$("rform").style.display="none";$("found").innerHTML="";
+ target=await lookup($("fq").value);const a=target.address||{};
+ $("found").innerHTML=`<div class="item">${av(target.name)}<div class="m"><strong>${esc(target.name)}</strong><small>${esc(target.email)} · ${esc(target.phone)}</small><br><span class="chip">ID ${esc(target.customerId)}</span><span class="chip">${esc(a.buildingCode)}-${esc(a.buildingNumber)}, Floor ${esc(a.floorNumber)}, Flat ${esc(a.flatNumber)}</span></div></div><div class="kv" style="margin-top:12px"><span>Wallet balance</span><b>₹${target.balance}</b></div>`;
+ if(target.status!=="active")throw new Error("This customer account is not active.");$("rform").style.display="block"});
+$("fq").onkeydown=e=>{if(e.key==="Enter")$("find").click()};
+$("review").onclick=async()=>{
+ const amt=parseInt($("ra").value),rec=parseInt($("rr").value),ref=$("rf").value.trim();
+ if(!(amt>0))return toast("Enter the recharge amount.");if(rec!==amt)return toast("Amount received must match the amount requested.");
+ if(ref.length<3)return toast("Enter the receipt or UPI reference.");if(!$("rc").checked)return toast("The customer must tick the consent box.");
+ if(!await ask("Confirm recharge",`<div class="kv"><span>Customer</span><b>${esc(target.name)} (${esc(target.customerId)})</b></div><div class="kv"><span>Amount</span><b>₹${amt}</b></div><div class="kv"><span>Mode</span><b>${$("rm").value.toUpperCase()}</b></div><div class="kv"><span>Balance before</span><b>₹${target.balance}</b></div><div class="kv"><span>Balance after</span><b>₹${target.balance+amt}</b></div>`,"Credit wallet"))return;
+ run($("review"),"Crediting…",async()=>{
+  const wref=doc(db,"wallets",String(target.customerId)),tref=doc(collection(db,"walletTransactions")),mode=$("rm").value;let before=0;
+  await runTransaction(db,async t=>{const w=await t.get(wref);if(!w.exists())throw new Error("This customer has no wallet.");before=w.data().balance;
+   t.set(tref,{uid:target.uid,customerId:target.customerId,customerName:target.name,type:"recharge",amount:amt,method:mode,received:rec,reference:ref,balanceBefore:before,balanceAfter:before+amt,consent:true,consentVersion:"wallet-terms-v1",consentText:CONSENT,acknowledgedVia:"counter-checkbox",createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});
+   t.update(wref,{balance:before+amt,lastTxnId:tref.id})});
+  audit("wallet.recharge",tref.id,{customerId:target.customerId,amount:amt,method:mode});
+  $("recBody").innerHTML=`<h2>Receipt</h2><p style="color:var(--mu)">Jolly Jecker — Your Happy Adda · 8420052311</p><div class="kv"><span>Receipt no.</span><b>${tref.id.slice(0,8).toUpperCase()}</b></div><div class="kv"><span>Date</span><b>${new Date().toLocaleString("en-IN")}</b></div><div class="kv"><span>Customer</span><b>${esc(target.name)} (${esc(target.customerId)})</b></div><div class="kv"><span>Amount credited</span><b>₹${amt}</b></div><div class="kv"><span>Paid by</span><b>${mode.toUpperCase()} · ${esc(ref)}</b></div><div class="kv"><span>Balance before</span><b>₹${before}</b></div><div class="kv"><span>Balance after</span><b>₹${before+amt}</b></div><div class="kv"><span>Recorded by</span><b>${esc(me.name)}</b></div><p style="font-size:.78rem;color:var(--mu);margin-top:14px">Prepaid store balance for purchases and subscriptions, subject to the wallet terms. Statutory consumer rights are unaffected.</p>`;
+  ["ra","rr","rf","fq"].forEach(i=>$(i).value="");$("rc").checked=false;$("rform").style.display="none";$("found").innerHTML="";target=null;openD("dRec");toast("Wallet credited")});
+};
+/* ---- orders ---- */
+const chip=s=>`<span class="chip ${["delivered","completed"].includes(s)?"ok":["failed","cancelled","payment_pending","shortage"].includes(s)?"off":""}">${esc(s)}</span>`;
+async function orders(){
+ try{const r=ords=newest(await getAll("orders",80)).filter(o=>o.status!=="payment_pending");
+  $("orderList").innerHTML=r.length?r.map(o=>{const a=o.address||{},n=nextOf(o);
+   const act=o.status==="requested"?`<button class="btn sm" data-a="acc" data-id="${o.id}">Accept</button>`:["delivered","completed"].includes(o.status)&&!o.stockSettled?`<button class="btn sm" data-a="stout" data-id="${o.id}">Record stock out</button>`:n?`<button class="btn sm" data-a="adv" data-id="${o.id}" data-s="${n[0]}">${n[1]}</button>`:["packed","assigned"].includes(o.status)?`<select data-sel="${o.id}" style="width:auto;min-height:36px;padding:6px 10px"><option value="">Assign to…</option>${boys.map(b=>`<option value="${esc(b.id)}" data-n="${esc(b.name)}">${esc(b.name)}</option>`).join("")}</select><button class="btn sm" data-a="asg" data-id="${o.id}">Dispatch</button>`:"";
+   return `<div class="item">${av(o.customerName)}<div class="m"><strong>${esc(o.customerName)} · ${o.total!=null?"₹"+esc(o.total):"awaiting acceptance"}</strong><small>${(o.items||o.lines||[]).map(i=>esc(i.qty)+" × "+esc(i.name)).join(", ")}</small><br><small>${(o.fulfilment||"delivery")==="delivery"?esc(a.buildingCode)+"-"+esc(a.buildingNumber)+", Floor "+esc(a.floorNumber)+", Flat "+esc(a.flatNumber)+" · ":""}${esc(o.phone)}</small><br>${chip(o.status)}<span class="chip">${esc({delivery:"Delivery",pickup:"Pickup",dinein:"Dine in"}[o.fulfilment||"delivery"])}${o.guests?" · "+esc(o.guests)+" guests":""}</span>${o.deliveryDate?`<span class="chip">${esc(o.deliveryDate)} · ${esc(o.slot||"")}</span>`:""}<span class="chip">${esc(o.payment)}</span>${o.deliveryName?`<span class="chip">${esc(o.deliveryName)}</span>`:""}</div>
+   <div class="acts">${act}${["requested","pending","confirmed","packed","assigned","ready"].includes(o.status)?`<button class="btn dn sm" data-a="can" data-id="${o.id}">Cancel</button>`:""}</div></div>`}).join(""):empty("No orders yet. They appear here once customers start ordering.")}
+ catch(e){$("orderList").innerHTML=empty("Couldn't load orders.")}
+}
+/* ---- stock ---- */
+async function stock(){
+ try{const [p,inv]=await Promise.all([getAll("products",200),getAll("inventory",300)]),m=Object.fromEntries(inv.map(i=>[i.id,i.stock||0]));
+  $("stockList").innerHTML=p.length?p.map(x=>{const s=m[x.id]||0,low=s<=(x.lowStock||0);return `<div class="item">${av(x.name)}<div class="m"><strong>${esc(x.name)}</strong><small>${esc(x.unit)}</small><br><span class="chip ${low?"off":"ok"}">${s} in stock${low?" · low":""}</span></div><button class="btn sm" data-a="stk" data-id="${x.id}" data-n="${esc(x.name)}" data-s="${s}">Update</button></div>`}).join(""):empty("No products yet. The Super Admin adds them.")}
+ catch(e){$("stockList").innerHTML=empty("Couldn't load stock.")}
+}
+$("stGo").onclick=e=>run(e.target,"Saving…",async()=>{
+ const q=parseInt($("stQ").value),ty=$("stType").value;if(!q||(ty==="receive"&&q<0))throw new Error("Enter a valid quantity.");if($("stN").value.trim().length<2)throw new Error("Add a short note.");
+ const iref=doc(db,"inventory",stockId),mref=doc(collection(db,"stockMovements"));
+ await runTransaction(db,async t=>{const s=await t.get(iref),cur=s.exists()?s.data().stock||0:0;if(cur+q<0)throw new Error("Stock can't go below zero.");
+  t.set(iref,{stock:cur+q,updatedAt:serverTimestamp()},{merge:true});t.set(mref,{productId:stockId,type:ty,qty:q,before:cur,after:cur+q,note:$("stN").value.trim(),by:me.uid,createdAt:serverTimestamp()})});
+ audit("stock."+ty,stockId,{qty:q});closeD();$("stQ").value=$("stN").value="";toast("Stock updated");stock()});
+/* ---- customers ---- */
+const crow=c=>{const a=c.address||{};return `<div class="item">${av(c.name)}<div class="m"><strong>${esc(c.name)}</strong><small>${esc(c.email)} · <a href="tel:${esc(c.phone)}" style="color:var(--am)">${esc(c.phone)}</a></small><br><span class="chip">ID ${esc(c.customerId)}</span><span class="chip">${esc(a.buildingCode)}-${esc(a.buildingNumber)}, Floor ${esc(a.floorNumber)}, Flat ${esc(a.flatNumber)}</span></div></div>`};
+async function cust(){try{custs=await getAll("users",300);drawC()}catch(e){$("custList").innerHTML=empty("Couldn't load customers.")}}
+function drawC(){const q=$("cq").value.trim().toLowerCase(),r=custs.filter(c=>!q||[c.name,c.email,c.phone,c.customerId].join(" ").toLowerCase().includes(q));$("custList").innerHTML=r.length?r.map(crow).join(""):empty(q?"No match.":"No customers yet.")}
+$("cq").oninput=drawC;
+document.querySelector(".shell").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const{a,id}=b.dataset;
+ try{
+  if(a==="acc"){await accept(id);audit("order.accept",id);orders();stats();stock();toast("Order accepted")}if(a==="stout"){await stockOut(ords.find(x=>x.id===id));orders();stock();toast("Stock updated")}if(a==="adv"){await updateDoc(doc(db,"orders",id),{status:b.dataset.s,[b.dataset.s+"At"]:serverTimestamp()});audit("order."+b.dataset.s,id);orders();stats();toast("Order updated")}
+  if(a==="asg"){const s=document.querySelector(`[data-sel="${id}"]`);if(!s.value)return toast("Choose a delivery boy first.");
+   await updateDoc(doc(db,"orders",id),{status:"assigned",deliveryEmail:s.value,deliveryName:s.selectedOptions[0].dataset.n,assignedAt:serverTimestamp()});audit("order.assign",id,{to:s.value});orders();stats();toast("Assigned")}
+  if(a==="can"){const o=ords.find(x=>x.id===id);if(o.paid)return toast("This order is already paid. Only management can cancel it and refund the wallet.");if(!await ask("Cancel this order?","Reserved stock will be released.","Cancel order"))return;await cancelOrder(o);audit("order.cancel",id);orders();stats();stock();toast("Order cancelled")}
+  if(a==="stk"){stockId=id;$("stT").textContent=b.dataset.n;$("stS").textContent="Currently "+b.dataset.s+" in stock.";openD("dStock")}
+ }catch(err){toast(err.message&&!err.code&&err.message.length<90?err.message:"Couldn't complete that. Try again.")}
+});
+
+/* Accepting is where trust is established: prices, stock and wallet are re-read from the database inside ONE transaction. */
+async function accept(id){
+ await runTransaction(db,async t=>{
+  const oref=doc(db,"orders",id),o=await t.get(oref);
+  if(!o.exists()||o.data().status!=="requested")throw new Error("This order was already handled.");
+  const d=o.data(),ps=[],iv=[],stg=await t.get(doc(db,"settings","store")),SS={...DEF,...(stg.exists()?stg.data():{})};
+  for(const l of d.lines){ps.push(await t.get(doc(db,"products",l.productId)));iv.push(await t.get(doc(db,"inventory",l.productId)))}
+  const items=[];let total=0;
+  d.lines.forEach((l,k)=>{const p=ps[k],i=iv[k],q=Math.floor(+l.qty);
+   if(!p.exists()||!p.data().active)throw new Error((l.name||"A product")+" is no longer available.");
+   if(!(q>=1&&q<=50))throw new Error("This order has an invalid quantity.");if(d.fulfilment==="dinein"&&!p.data().isFood)throw new Error(p.data().name+" is not a food item, so it can't be dined in. Cancel this order.");
+   const avail=(i.exists()?i.data().stock||0:0)-(i.exists()?i.data().reserved||0:0);
+   if(q>avail)throw new Error(p.data().name+": only "+Math.max(avail,0)+" left.");
+   items.push({productId:l.productId,name:p.data().name,unit:p.data().unit,price:p.data().price,qty:q});total+=p.data().price*q});
+  const sub=Math.round(total*100)/100,fee=(d.fulfilment||"delivery")==="delivery"?feeFor(SS,sub):0;total=Math.round((sub+fee)*100)/100;
+  let w=null,wref=null;
+  if(d.payment==="wallet"){wref=doc(db,"wallets",String(d.customerId));w=await t.get(wref);if(!w.exists()||w.data().balance<total)throw new Error("Wallet too low: ₹"+total+" needed. Ask the customer to recharge.")}
+  items.forEach((it,k)=>t.set(doc(db,"inventory",it.productId),{reserved:(iv[k].exists()?iv[k].data().reserved||0:0)+it.qty},{merge:true}));
+  if(w){const tref=doc(collection(db,"walletTransactions")),b=w.data().balance;
+   t.set(tref,{uid:d.uid,customerId:d.customerId,customerName:d.customerName,type:"purchase",amount:-total,orderId:id,balanceBefore:b,balanceAfter:b-total,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});
+   t.update(wref,{balance:b-total,lastTxnId:tref.id})}
+  t.update(oref,{status:"confirmed",items,subtotal:sub,deliveryFee:fee,total,paid:!!w,confirmedAt:serverTimestamp(),confirmedBy:me.uid});
+ });
+}
+async function cancelOrder(o){
+ await runTransaction(db,async t=>{
+  const oref=doc(db,"orders",o.id),cur=await t.get(oref),d=cur.data();if(["cancelled","delivered"].includes(d.status))throw new Error("This order can't be cancelled.");if(d.paid)throw new Error("Paid orders are cancelled by management.");const items=["confirmed","packed","assigned","ready"].includes(d.status)?(d.items||[]):[],iv=[];
+  for(const it of items)iv.push(await t.get(doc(db,"inventory",it.productId)));
+  const ck=d.deliveryDate&&d.slotKey!=null&&(d.fulfilment||"delivery")==="delivery"&&!["payment_pending","shortage"].includes(d.status)?doc(db,"slotCounts",d.deliveryDate+"_"+d.slotKey):null,cc=ck?await t.get(ck):null;
+  items.forEach((it,k)=>t.set(doc(db,"inventory",it.productId),{reserved:Math.max(0,(iv[k].data()?.reserved||0)-it.qty)},{merge:true}));
+  if(cc&&cc.exists())t.update(ck,{n:Math.max(0,cc.data().n-1)});
+  t.update(oref,{status:"cancelled",cancelledAt:serverTimestamp(),cancelledBy:me.uid});
+  t.set(doc(collection(db,"notifications")),{uid:d.uid,title:"Order cancelled",body:"The store cancelled your order. No money was taken.",createdAt:serverTimestamp()});
+ });
+}
+async function stockOut(o){
+ await runTransaction(db,async t=>{
+  const oref=doc(db,"orders",o.id),cur=await t.get(oref);if(cur.data().stockSettled)return;
+  const items=cur.data().items||[],iv=[];
+  for(const it of items)iv.push(await t.get(doc(db,"inventory",it.productId)));
+  items.forEach((it,k)=>{const d=iv[k].data()||{};
+   t.set(doc(db,"inventory",it.productId),{stock:Math.max(0,(d.stock||0)-it.qty),reserved:Math.max(0,(d.reserved||0)-it.qty),updatedAt:serverTimestamp()},{merge:true});
+   t.set(doc(collection(db,"stockMovements")),{productId:it.productId,type:"sale",qty:-it.qty,orderId:o.id,by:me.uid,createdAt:serverTimestamp()})});
+  t.update(oref,{stockSettled:true});
+ });
+}
+
+/* ---- subscriptions: daily batch ---- */
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function due(s,d){if(s.status!=="active"||d<s.startDate||(s.skipDates||[]).includes(d))return false;const n=Math.round((new Date(d+"T00:00:00")-new Date(s.startDate+"T00:00:00"))/864e5);
+ return s.frequency==="daily"||(s.frequency==="alternate"&&n%2===0)||(s.frequency==="weekly"&&n%7===0)||(s.frequency==="weekdays"&&(s.weekdays||[]).includes(new Date(d+"T00:00:00").getDay()))}
+/* One transaction per delivery. The order id is fixed (sub_<plan>_<date>) so a delivery can never be created or charged twice. */
+async function processSub(s,date){
+ return runTransaction(db,async t=>{
+  const oref=doc(db,"orders","sub_"+s.id+"_"+date),o=await t.get(oref);
+  if(o.exists()&&!["payment_pending","shortage"].includes(o.data().status))return"done";
+  const iref=doc(db,"inventory",s.productId),wref=doc(db,"wallets",String(s.customerId));
+  const p=await t.get(doc(db,"products",s.productId)),i=await t.get(iref),w=await t.get(wref),stg=await t.get(doc(db,"settings","store")),SS={...DEF,...(stg.exists()?stg.data():{})};
+  const base={uid:s.uid,customerId:s.customerId,customerName:s.customerName,phone:s.phone,address:s.address,kind:"subscription",subscriptionId:s.id,deliveryDate:date,slot:s.slot,payment:"wallet",lines:[{productId:s.productId,name:s.productName,qty:s.qty}],createdAt:o.exists()?o.data().createdAt:serverTimestamp(),...(o.exists()&&o.data().calledAt?{calledAt:o.data().calledAt,calledBy:o.data().calledBy,calledByName:o.data().calledByName}:{})};
+  const note=(title,body)=>{if(!o.exists())t.set(doc(collection(db,"notifications")),{uid:s.uid,title,body,createdAt:serverTimestamp()})};
+  if(!p.exists()||!p.data().active){t.set(oref,{...base,status:"shortage",note:"Product unavailable"});note("Delivery on hold",s.productName+" is unavailable on "+date+".");return"short"}
+  const price=p.data().price,sub=Math.round(price*s.qty*100)/100,fee=feeFor(SS,sub),total=Math.round((sub+fee)*100)/100,have=(i.exists()?i.data().stock||0:0)-(i.exists()?i.data().reserved||0:0);
+  const items=[{productId:s.productId,name:p.data().name,unit:p.data().unit,price,qty:s.qty}];
+  if(s.qty>have){t.set(oref,{...base,items,total,status:"shortage"});note("Delivery on hold",p.data().name+" is out of stock for "+date+". The store will sort it out.");return"short"}
+  if(!w.exists()||w.data().balance<total){t.set(oref,{...base,items,total,status:"payment_pending"});return"pending"}
+  const hh0=s.slotKey!=null?s.slotKey:SS.slotStart;let hh=null,cc=null;
+  for(let h=hh0;h<SS.slotEnd;h++){const c=await t.get(doc(db,"slotCounts",date+"_"+h));if(!c.exists()||c.data().n<SS.maxPerSlot){hh=h;cc=c;break}}
+  if(hh===null){t.set(oref,{...base,items,total,status:"shortage",note:"No delivery slot free"});note("Delivery on hold","No delivery slot was free on "+date+". The store will contact you.");return"short"}
+  const b=w.data().balance,tref=doc(collection(db,"walletTransactions"));
+  t.set(tref,{uid:s.uid,customerId:s.customerId,customerName:s.customerName,type:"purchase",amount:-total,orderId:oref.id,balanceBefore:b,balanceAfter:b-total,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});
+  t.update(wref,{balance:b-total,lastTxnId:tref.id});
+  t.set(iref,{reserved:(i.exists()?i.data().reserved||0:0)+s.qty},{merge:true});
+  t.set(doc(db,"slotCounts",date+"_"+hh),{n:(cc.exists()?cc.data().n:0)+1,lastOrderId:oref.id,date,hh});
+  if(hh!==hh0)t.set(doc(collection(db,"notifications")),{uid:s.uid,title:"Delivery time changed",body:"Your "+p.data().name+" delivery on "+date+" moved to "+slotLabel(hh)+" because your slot was full.",createdAt:serverTimestamp()});
+  t.set(oref,{...base,items,subtotal:sub,deliveryFee:fee,total,paid:true,slot:slotLabel(hh),slotKey:hh,status:"confirmed",confirmedAt:serverTimestamp(),confirmedBy:me.uid});return"ok";
+ });
+}
+$("genB").onclick=async e=>{
+ const date=$("bd").value;if(!date)return toast("Pick a date.");
+ if(!await ask("Generate deliveries?","Subscriptions due on <b>"+date+"</b> will be charged and scheduled.","Generate"))return;
+ run(e.target,"Generating…",async()=>{
+  const all=await getAll("subscriptions",300,where("status","==","active")),todo=all.filter(s=>due(s,date)),r={ok:0,pending:0,short:0,done:0,fail:0};
+  for(const s of todo){try{r[await processSub(s,date)]++}catch(err){r.fail++}}
+  $("bres").innerHTML=todo.length?`<div class="kv"><span>Scheduled and paid</span><b>${r.ok}</b></div><div class="kv"><span>Payment pending</span><b>${r.pending}</b></div><div class="kv"><span>Stock shortage</span><b>${r.short}</b></div><div class="kv"><span>Already done</span><b>${r.done}</b></div>${r.fail?`<div class="kv"><span>Failed, run again</span><b>${r.fail}</b></div>`:""}`:empty("No subscriptions are due on that date.");
+  audit("batch.generate",date,r);orders();stats();stock();forecast();toast("Batch finished")})};
+$("bd").onchange=forecast;
+async function forecast(){
+ try{const [subs,prods,inv]=await Promise.all([getAll("subscriptions",300,where("status","==","active")),getAll("products",300),getAll("inventory",300)]);
+  const st=new Date(($("bd").value||dstr(new Date()))+"T00:00:00"),days=[0,1,2].map(i=>dstr(new Date(st.getTime()+i*864e5))),need={};
+  subs.forEach(s=>days.forEach(d=>{if(due(s,d))need[s.productId]=(need[s.productId]||0)+s.qty}));
+  const im=Object.fromEntries(inv.map(i=>[i.id,i])),pm=Object.fromEntries(prods.map(p=>[p.id,p])),ids=Object.keys(need);
+  $("fc").innerHTML=ids.length?ids.map(id=>{const a=(im[id]?.stock||0)-(im[id]?.reserved||0),short=need[id]-a;return `<div class="kv"><span>${esc(pm[id]?.name||id)}</span><b>${need[id]} needed · ${Math.max(a,0)} free ${short>0?`<span class="chip off">short ${short}</span>`:`<span class="chip ok">ok</span>`}</b></div>`}).join(""):empty("No subscription demand in the next 3 days.");
+ }catch(e){$("fc").innerHTML=empty("Couldn't load the forecast.")}
+}
+
+/* Subscription deliveries with too little wallet balance are hidden from orders and delivery. The team calls the customer once. */
+let callMap={};
+async function calls(){
+ try{const r=newest(await getAll("orders",200,where("status","==","payment_pending")));callMap={};
+  r.forEach(o=>{(callMap[o.customerId]=callMap[o.customerId]||{name:o.customerName,phone:o.phone,id:o.customerId,os:[]}).os.push(o)});
+  const all=Object.values(callMap),todo=all.filter(c=>c.os.some(o=>!o.calledAt)),done=all.filter(c=>!todo.includes(c));
+  const row=(c,d)=>{const t=Math.round(c.os.reduce((s,o)=>s+(o.total||0),0)*100)/100;return `<div class="item">${av(c.name)}<div class="m"><strong>${esc(c.name)} · ID ${esc(c.id)}</strong><small><a href="tel:${esc(c.phone)}" style="color:var(--am)">${esc(c.phone)}</a> · needs about ₹${t} for ${c.os.length} subscription ${c.os.length>1?"deliveries":"delivery"}</small><br>${c.os.map(o=>`<span class="chip">${esc(o.deliveryDate)} · ${esc((o.items||o.lines||[])[0]?.name||"")} · ₹${esc(o.total)}</span>`).join("")}${d?`<span class="chip ok">Called${c.os[0].calledByName?" by "+esc(c.os[0].calledByName):""}</span>`:""}</div>${d?"":`<button class="btn sm" data-a="called" data-c="${esc(c.id)}">I called</button>`}</div>`};
+  $("callList").innerHTML=(todo.length?`<h3 style="margin:4px 0">To call (${todo.length})</h3>${todo.map(c=>row(c,false)).join("")}`:empty("No one needs a call right now."))+(done.length?`<h3 style="margin:18px 0 4px">Already called</h3>${done.map(c=>row(c,true)).join("")}`:"");
+ }catch(e){$("callList").innerHTML=empty("Couldn't load the call list.")}
+}
+document.querySelector(".shell").addEventListener("click",async e=>{const b=e.target.closest('[data-a="called"]');if(!b)return;
+ try{const c=callMap[b.dataset.c];await Promise.all(c.os.filter(o=>!o.calledAt).map(o=>updateDoc(doc(db,"orders",o.id),{calledAt:serverTimestamp(),calledBy:me.uid,calledByName:me.name})));audit("recharge.called",b.dataset.c);calls();toast("Marked as called")}catch(err){toast("Couldn't save. Try again.")}});
+onAuthStateChanged(auth,async u=>{
+ if(!u)return location.replace("login.html");
+ if(Date.now()-new Date(u.metadata.lastSignInTime)>60*864e5){await signOut(auth);return location.replace("login.html")}
+ const mail=(u.email||"").toLowerCase();let role=null,name=u.displayName||mail;
+ try{
+  if(mail===SUPER&&u.emailVerified)role="superadmin";
+  else{const s=await getDoc(doc(db,"staff",mail));if(s.exists()&&s.data().status==="active"){role=s.data().role;name=s.data().name||name}}
+ }catch(e){}
+ if(!role||(role!=="superadmin"&&!ROLES.includes(role)))return location.replace("index.html");
+ me={uid:u.uid,email:mail,name,role};$("pn").textContent=name;$("pe").textContent=mail;$("pr").textContent=role;$("pav").textContent=name[0].toUpperCase();
+ boot();
+});
+</script></body></html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F0B09">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jolly Jecker"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Super Admin — Jolly Jecker</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0B09;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#F6EDE4;--mu:#A89888;--or:#FF6B1A;--am:#FFB547;--rd:#FF5C6C;--gr:#5EE0A0;
+--grad:linear-gradient(135deg,#FF6B1A,#FFB547);--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.02em}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.34;z-index:0;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.o1{width:420px;height:420px;background:#FF6B1A;top:-120px;right:-80px}.o2{width:360px;height:360px;background:#B8325A;bottom:-100px;left:10%;animation-delay:-6s}
+@keyframes fl{to{transform:translate(-50px,60px) scale(1.15)}}
+aside{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(8px + var(--pb));background:rgba(15,11,9,.82);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.logo{display:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 64px;border:0;background:none;color:var(--mu);font:500 .66rem 'Inter';padding:8px 4px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s var(--ease)}
+nav button.on{color:#1a0e05;background:var(--grad);font-weight:700}
+nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.shell{position:relative;z-index:1;padding:calc(18px + var(--pt)) 16px calc(100px + var(--pb));max-width:1180px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;line-height:1}.head p{color:var(--mu);margin-top:6px}
+.view{display:none}.view.on{display:block}.view.on>*{animation:up .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;backdrop-filter:blur(14px);transition:transform .35s var(--ease),border-color .3s}
+.glass:hover{border-color:rgba(255,181,71,.35)}
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+.stat .big{font-size:2.6rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}
+.stat span{color:var(--mu);font-size:.9rem}
+.wide{grid-column:1/-1}
+.btn{border:0;cursor:pointer;font:700 .92rem 'Inter';padding:12px 20px;border-radius:999px;color:#1a0e05;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .25s var(--ease),box-shadow .25s;box-shadow:0 10px 30px -12px var(--or)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.55}
+.btn.gh{background:var(--panel);color:var(--tx);border:1px solid var(--line);box-shadow:none}.btn.dn{background:rgba(255,92,108,.14);color:var(--rd);border:1px solid rgba(255,92,108,.35);box-shadow:none}.btn.sm{min-height:36px;padding:7px 14px;font-size:.8rem}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);transition:.3s var(--ease)}
+.item:hover{transform:translateX(4px);background:rgba(255,255,255,.07)}
+.av{width:46px;height:46px;border-radius:14px;background:var(--grad);color:#1a0e05;font:800 1.1rem 'Manrope';display:grid;place-items:center;flex:none;object-fit:cover}
+.item .m{flex:1;min-width:0}.item strong{display:block;overflow-wrap:anywhere}.item small{color:var(--mu)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(255,181,71,.15);color:var(--am);margin:4px 6px 0 0}.chip.off{background:rgba(255,92,108,.15);color:var(--rd)}.chip.ok{background:rgba(94,224,160,.15);color:var(--gr)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.empty{padding:34px;text-align:center;color:var(--mu);border:1.5px dashed var(--line);border-radius:20px}
+label{display:block;font-weight:700;font-size:.82rem;color:var(--mu);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:46px;transition:.25s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--or);box-shadow:0 0 0 4px rgba(255,107,26,.18)}
+select option{background:#1c1411}input[type=file]{padding:9px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;color:var(--tx);font-size:.95rem}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--or)}
+.back{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}.back.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;z-index:41;right:0;bottom:0;top:0;width:min(460px,100%);background:#171009;border-left:1px solid var(--line);padding:calc(22px + var(--pt)) 22px calc(22px + var(--pb));overflow-y:auto;transform:translateX(105%);transition:transform .5s var(--ease)}
+.dr.on{transform:none}.dr h2{font-size:1.7rem;margin-bottom:4px}.x{position:absolute;right:16px;top:calc(16px + var(--pt));width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--tx);cursor:pointer;display:grid;place-items:center}
+.cm{position:fixed;z-index:60;inset:0;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}.cm.on{display:grid}
+.cm>div{background:#1c1411;border:1px solid var(--line);border-radius:26px;padding:26px;max-width:360px;width:100%;animation:pop .45s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.cm .acts{margin-top:20px}.cm .btn{flex:1}
+#toast{position:fixed;left:50%;top:calc(16px + var(--pt));transform:translate(-50%,-90px);background:#fff;color:#1a0e05;font-weight:700;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .5s var(--ease);max-width:90vw}#toast.on{transform:translate(-50%,0)}
+.search{max-width:360px}
+@media(min-width:1000px){
+ aside{top:0;bottom:0;right:auto;width:256px;padding:26px 16px;border:0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+ .logo{display:flex;align-items:center;gap:12px;padding:0 8px}.logo img,.logo i{width:44px;height:44px;border-radius:14px;object-fit:contain;background:#fff}.logo i{display:none;place-items:center;background:var(--grad);color:#1a0e05;font:800 1rem 'Manrope';font-style:normal}
+ .logo b{font:800 1.15rem 'Manrope';display:block;line-height:1}.logo small{color:var(--mu)}
+ nav{flex-direction:column;gap:6px;overflow:visible}nav button{flex:none;flex-direction:row;gap:14px;font-size:.95rem;padding:13px 16px;border-radius:16px}nav button:not(.on):hover{background:var(--panel);color:var(--tx);transform:translateX(4px)}
+ .shell{margin-left:256px;max-width:none;padding:44px 48px 60px}.bento{grid-template-columns:repeat(4,1fr)}.wide{grid-column:span 2}.row2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== professional polish ===== */
+:root{--r:14px;--bd:rgba(255,255,255,.09);--sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -28px rgba(0,0,0,.75)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.03em}
+.orb{opacity:.18}
+svg.i{stroke-width:1.6}
+.btn{border-radius:var(--r);font:600 .95rem 'Inter',sans-serif;letter-spacing:-.005em;min-height:48px;padding:0 22px;color:#1a0e05;background:linear-gradient(180deg,#FFA94F,#FF7A1A);border:1px solid rgba(255,255,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 12px 26px -12px rgba(255,122,26,.8);transition:transform .2s var(--ease),box-shadow .2s,filter .2s,background .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 16px 30px -12px rgba(255,122,26,.9)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.96)}
+.btn:focus-visible{outline:2px solid #FFC98A;outline-offset:3px}
+.btn.gh,.btn.g{background:rgba(255,255,255,.055);color:var(--tx);border:1px solid rgba(255,255,255,.13);box-shadow:0 1px 0 rgba(255,255,255,.05) inset;backdrop-filter:blur(10px)}
+.btn.gh:hover,.btn.g:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.btn.dn{background:rgba(255,92,108,.1);color:#FF8A94;border:1px solid rgba(255,92,108,.32);box-shadow:none}
+.btn.dn:hover{background:rgba(255,92,108,.18)}
+.btn.w{background:#fff;color:#1f1f1f;border:1px solid #fff;box-shadow:0 12px 28px -14px rgba(255,255,255,.6)}
+.btn.p{background:linear-gradient(180deg,#FFA94F,#FF7A1A)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.5;transform:none;filter:none}
+input,select,textarea{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);min-height:48px;font-family:'Inter',sans-serif}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.2)}
+input:focus,select:focus,textarea:focus{border-color:#FF8A3D;box-shadow:0 0 0 4px rgba(255,122,26,.16);background:rgba(255,255,255,.06)}
+label{font-size:.78rem;letter-spacing:.03em;font-weight:600}
+.glass,.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh)}
+.item{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--bd);transition:background .25s,border-color .25s}
+.item:hover{transform:none;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16)}
+.av{border-radius:12px;background:linear-gradient(135deg,#FF9A3D,#F2590A);color:#fff}
+.head h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800}.head p{font-size:.95rem}
+.stat{display:flex;flex-direction:column-reverse;gap:6px}.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600}.stat .big{font-size:2.1rem}
+.chip{border-radius:8px;font-weight:600;letter-spacing:.01em;padding:3px 9px}
+.empty{border-radius:18px;border-color:rgba(255,255,255,.12)}
+.kv{padding:11px 0}
+#toast{background:#1d1511;color:var(--tx);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 24px 48px -20px #000;font-weight:600}
+.cm>div,.dr{border-color:var(--bd)}.dr{background:#140d09}
+.x{border-radius:12px}
+aside{left:10px;right:10px;bottom:calc(10px + var(--pb));border:1px solid var(--bd);border-radius:20px;background:rgba(22,14,10,.88);box-shadow:0 20px 40px -20px #000}
+nav button{border-radius:14px;font:500 .66rem 'Inter',sans-serif}
+nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
+.sl,.seg,.seg button,.opt,.st{border-radius:12px}.seg button.on,.sl.on{box-shadow:0 8px 20px -10px rgba(255,122,26,.8)}
+.wal{border:1px solid rgba(255,255,255,.28);border-radius:24px}
+@media(min-width:1000px){
+ aside{left:0;right:auto;top:0;bottom:0;border-radius:0;border-width:0 1px 0 0;background:rgba(18,11,8,.9);box-shadow:none}
+ nav button{font-size:.92rem;font-weight:500}nav button.on{box-shadow:inset 3px 0 0 #FF7A1A;border-radius:0 14px 14px 0}
+ nav button:not(.on):hover{transform:none}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-staff" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3.2 2.6 3.5 6"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+<symbol id="i-cust" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16c.5-1.8 1.8-2.6 3.5-2.6s3 .8 3.5 2.6M15 10h3.5M15 13.5h3.5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-6.5 8-6.5s7.2 2 8 6.5"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+</defs></svg>
+<div class="orb o1"></div><div class="orb o2"></div>
+<aside><div class="logo"><img src="jjLogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><i>JJ</i><div><b>Jolly Jecker</b><small>Super Admin</small></div></div><nav id="nav" aria-label="Main"></nav></aside>
+
+<div class="shell">
+<section class="view" id="v-home"><div class="head"><div><h1 id="hello">Hey, Aarav</h1><p>Overview of the store.</p></div></div>
+ <div class="bento" id="stats" style="--i:1"></div>
+ <div class="row2" style="margin-top:14px;--i:2"><div class="glass"><h3 style="margin-bottom:14px">Quick actions</h3><div class="acts"><button class="btn" data-open="dStaff"><svg class="i"><use href="#i-plus"/></svg>Add team member</button><button class="btn gh" data-open="dProd">New product</button><button class="btn gh" data-open="dBan">Upload flyer</button></div></div>
+ <div class="glass"><h3 style="margin-bottom:14px">Latest activity</h3><div class="list" id="homeLog"></div></div></div></section>
+
+<section class="view" id="v-staff"><div class="head"><div><h1>Team</h1><p>Employees, managers and delivery boys.</p></div><button class="btn" data-open="dStaff"><svg class="i"><use href="#i-plus"/></svg>Add member</button></div><div class="list" id="staffList" style="--i:1"></div></section>
+<section class="view" id="v-prods"><div class="head"><div><h1>Products</h1><p>Everything customers can buy.</p></div><button class="btn" data-open="dProd"><svg class="i"><use href="#i-plus"/></svg>New product</button></div><div class="list" id="prodList" style="--i:1"></div></section>
+<section class="view" id="v-cats"><div class="head"><div><h1>Categories</h1><p>Group your products.</p></div><button class="btn" data-open="dCat"><svg class="i"><use href="#i-plus"/></svg>New category</button></div><div class="list" id="catList" style="--i:1"></div></section>
+<section class="view" id="v-flyers"><div class="head"><div><h1>Flyers</h1><p>These swipe on the homepage.</p></div><button class="btn" data-open="dBan"><svg class="i"><use href="#i-plus"/></svg>Upload flyer</button></div><div class="list" id="banList" style="--i:1"></div></section>
+<section class="view" id="v-cust"><div class="head"><div><h1>Customers</h1><p>Everyone registered in Uniworld City.</p></div><input class="search" id="q" placeholder="Search name, ID or phone" aria-label="Search customers"></div><div class="list" id="custList" style="--i:1"></div></section>
+<section class="view" id="v-log"><div class="head"><div><h1>Activity</h1><p>Every admin action, newest first.</p></div></div><div class="list" id="logList" style="--i:1"></div></section>
+<section class="view" id="v-settings"><div class="head"><div><h1>Store settings</h1><p>Opening hours, delivery slots and delivery charges.</p></div></div>
+<div class="glass" style="--i:1;max-width:640px"><h3>Hours</h3>
+<div class="g2"><div><label for="stOpen">Shop opens</label><input id="stOpen" type="time"></div><div><label for="stCut">Last order time (night cutoff)</label><input id="stCut" type="time"></div></div>
+<p style="color:var(--mu);font-size:.82rem;margin-top:8px">Orders and subscriptions, including those for the next day, can only be placed between these times.</p>
+<h3 style="margin-top:22px">Delivery slots (1 hour each)</h3>
+<div class="g2"><div><label for="stS">First slot starts at (hour, 0–23)</label><input id="stS" type="number" min="0" max="23"></div><div><label for="stE">Last slot ends at (hour, 1–24)</label><input id="stE" type="number" min="1" max="24"></div>
+<div><label for="stM">Max deliveries per slot</label><input id="stM" type="number" min="1"></div><div><label for="stL">Lead time for same-day (hours)</label><input id="stL" type="number" min="0" max="6"></div></div>
+<h3 style="margin-top:22px">Delivery charge by order value</h3><p style="color:var(--mu);font-size:.82rem">The highest tier whose minimum is reached applies. The first tier must start at ₹0. Leave extra rows empty.</p>
+<div id="tiers"></div><button class="btn full" id="saveSet" style="margin-top:22px">Save settings</button></div></section>
+<section class="view" id="v-profile"><div class="head"><div><h1>You</h1><p>Account and sign out.</p></div></div>
+ <div class="glass" style="--i:1;max-width:520px"><div class="item" style="border:0;padding:0"><div class="av">A</div><div class="m"><strong>Aarav Sinha</strong><small id="pe">—</small><br><span class="chip ok">Super Admin</span></div></div>
+ <button class="btn gh full" id="pwaBtn" style="display:none;margin-bottom:12px">Install app on this device</button><button class="btn dn" id="lo" style="margin-top:22px;width:100%"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
+ <p style="color:var(--mu);margin-top:22px;font-size:.85rem">Store 8420052311 · @jollyjeckeradda<br>Developed by Aarav Sinha</p></section>
+</div>
+
+<div class="back" id="back"></div>
+<div class="dr" id="dStaff" role="dialog" aria-label="Add team member"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Add team member</h2>
+ <label for="sn">Full name</label><input id="sn"><label for="se">Google email</label><input id="se" type="email" inputmode="email" autocapitalize="off">
+ <div class="g2"><div><label for="sp">Mobile</label><input id="sp" inputmode="numeric" maxlength="10"></div><div><label for="sr">Role</label><select id="sr"><option value="employee">Store employee</option><option value="management">Management</option><option value="delivery">Delivery boy</option></select></div></div>
+ <button class="btn" id="addStaff" style="width:100%;margin-top:22px">Add team member</button></div>
+<div class="dr" id="dProd" role="dialog" aria-label="New product"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>New product</h2>
+ <label for="pn">Name</label><input id="pn"><label for="pd">Description</label><textarea id="pd" rows="2"></textarea>
+ <div class="g2"><div><label for="pc">Category</label><select id="pc"></select></div><div><label for="pu">Unit</label><input id="pu" placeholder="500 ml"></div><div><label for="pr">Price (₹)</label><input id="pr" type="number" inputmode="decimal" min="0" step="0.5"></div><div><label for="pl">Low-stock alert</label><input id="pl" type="number" inputmode="numeric" min="0" value="5"></div></div>
+ <label for="pi">Photo</label><input id="pi" type="file" accept="image/*">
+ <label class="chk" style="margin-top:16px"><input type="checkbox" id="po" checked>Buy once</label><label class="chk" style="margin-top:10px"><input type="checkbox" id="ps" checked>Subscription</label><label class="chk" style="margin-top:10px"><input type="checkbox" id="pf">Food item (customers can dine in)</label>
+ <button class="btn" id="addProd" style="width:100%;margin-top:22px">Save product</button></div>
+<div class="dr" id="dCat" role="dialog" aria-label="New category"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>New category</h2>
+ <label for="cn">Name</label><input id="cn" placeholder="Milk and Dairy"><button class="btn" id="addCat" style="width:100%;margin-top:22px">Add category</button></div>
+<div class="dr" id="dBan" role="dialog" aria-label="Upload flyer"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Upload flyer</h2>
+ <label for="bt">Title</label><input id="bt"><label for="bd">Description</label><input id="bd"><label for="bf">Image (portrait 4:5 is best)</label><input id="bf" type="file" accept="image/*">
+ <div class="g2"><div><label for="bs">Show from</label><input id="bs" type="date"></div><div><label for="be">Show until</label><input id="be" type="date"></div></div>
+ <label for="bp">Position</label><input id="bp" type="number" inputmode="numeric" value="1" min="1"><label class="chk" style="margin-top:16px"><input type="checkbox" id="ba" checked>Live right away</label>
+ <button class="btn" id="addBan" style="width:100%;margin-top:22px">Publish flyer</button></div>
+<div class="cm" id="dlg"><div><h3 id="dt"></h3><p id="dm" style="color:var(--mu);margin-top:6px"></p><div class="acts"><button class="btn gh" id="no">Cancel</button><button class="btn dn" id="yes">Confirm</button></div></div></div>
+<div id="toast" role="status"></div>
+
+<style>
+#pwa{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(440px,calc(100% - 24px));z-index:65;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:rgba(24,16,11,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 48px -20px #000;color:#F6EDE4;font:500 .85rem/1.35 Inter,system-ui,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+#pwa.on{transform:translate(-50%,0)}#pwa img{width:42px;height:42px;border-radius:11px;flex:none}#pwa div{flex:1;min-width:0}#pwa b{display:block;font:700 .95rem Manrope,sans-serif}#pwa span{color:#A89888}
+#pwaGo{border:0;cursor:pointer;border-radius:10px;padding:0 14px;min-height:38px;font:600 .85rem Inter,system-ui,sans-serif;background:linear-gradient(180deg,#FFA94F,#FF7A1A);color:#1a0e05}
+#pwaX{border:0;background:none;color:#A89888;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px 8px}
+</style>
+<div id="pwa" role="dialog" aria-label="Install Jolly Jecker"><img src="icon-192.png" alt=""><div><b>Install Jolly Jecker</b><span id="pwaT">Add it to your home screen to open it like an app.</span></div><button id="pwaGo">Install</button><button id="pwaX" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+ var el=document.getElementById("pwa"),go=document.getElementById("pwaGo"),txt=document.getElementById("pwaT"),btn=document.getElementById("pwaBtn"),KEY="jjInstallSnooze",dp=null;
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone||!el)return;
+ var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function snoozed(){try{return Date.now()<(+localStorage.getItem(KEY)||0)}catch(e){return false}}
+ function show(){el.classList.add("on")}
+ function hide(){el.classList.remove("on")}
+ function iosMode(){go.style.display="none";txt.innerHTML="Tap the <b>Share</b> button, then <b>Add to Home Screen</b>."}
+ if(ios){iosMode();if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)});
+ addEventListener("appinstalled",function(){hide();if(btn)btn.style.display="none"});
+ go.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;hide()})};
+ document.getElementById("pwaX").onclick=function(){hide();try{localStorage.setItem(KEY,Date.now()+6048e5)}catch(e){}};
+ if(btn)btn.onclick=function(){if(dp)dp.prompt();else show()};
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,getDocs,getCountFromServer,onSnapshot,query,limit,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAZPD4VO8Ln204WJFGbJHRnYhRUTUAPVbs",authDomain:"jollyjecker-uniworld.firebaseapp.com",projectId:"jollyjecker-uniworld",storageBucket:"jollyjecker-uniworld.firebasestorage.app",messagingSenderId:"725255683637",appId:"1:725255683637:web:5ef586d334c8617dea3b7c",measurementId:"G-PCXBSE7FD6"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),SUPER="aaravhfs@gmail.com";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let uid,cats=[],custs=[];
+const TABS=[["home","home","Overview"],["staff","staff","Team"],["prods","bag","Products"],["cats","tag","Categories"],["flyers","img","Flyers"],["cust","cust","Customers"],["log","log","Activity"],["settings","cog","Settings"],["profile","me","You"]];
+$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><svg class="i"><use href="#i-${t[1]}"/></svg>${t[2]}</button>`).join("");
+const ok=t=>TABS.some(x=>x[0]===t);
+function show(t){if(!ok(t))t="home";document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));scrollTo(0,0)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.t};
+addEventListener("hashchange",()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3200)};
+const ask=(t,m)=>new Promise(r=>{$("dt").textContent=t;$("dm").textContent=m;$("dlg").classList.add("on");$("yes").onclick=()=>{$("dlg").classList.remove("on");r(true)};$("no").onclick=()=>{$("dlg").classList.remove("on");r(false)}});
+const openD=id=>{closeD();$(id).classList.add("on");$("back").classList.add("on")},closeD=()=>{document.querySelectorAll(".dr").forEach(d=>d.classList.remove("on"));$("back").classList.remove("on")};
+$("back").onclick=closeD;addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();$("dlg").classList.remove("on")}});
+const audit=(action,id,data)=>addDoc(collection(db,"auditLogs"),{actorUid:uid,actorRole:"superadmin",action,recordId:id,data:data||null,createdAt:serverTimestamp()}).catch(()=>{});
+const empty=m=>`<div class="empty">${m}</div>`;
+async function run(btn,label,fn){btn.disabled=true;const t=btn.textContent;btn.textContent=label;try{await fn()}catch(e){toast(e.message&&!e.code&&e.message.length<80?e.message:"Something went wrong. Check your connection and try again.")}btn.disabled=false;btn.textContent=t}
+function photo(file){return new Promise((ok,no)=>{if(!file)return ok("");const fr=new FileReader();fr.onerror=()=>no(new Error("Couldn't read that image."));fr.onload=()=>{const im=new Image();im.onerror=()=>no(new Error("That file isn't a valid image."));im.onload=()=>{
+ const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+ let q=.82,d=c.toDataURL("image/jpeg",q);while(d.length>700000&&q>.35){q-=.1;d=c.toDataURL("image/jpeg",q)}d.length>700000?no(new Error("Image is too detailed. Try a smaller one.")):ok(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+const getAll=async(n,l=150)=>(await getDocs(query(collection(db,n),limit(l)))).docs.map(d=>({id:d.id,...d.data()}));
+const av=n=>`<div class="av">${esc((n||"?")[0].toUpperCase())}</div>`;
+const when=t=>t?.toDate?t.toDate().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+function count(el,n){const s=performance.now();(function f(t){const p=Math.min(1,(t-s)/900);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s)}
+async function stats(){
+  const it=[["users","Customers"],["staff","Team members"],["products","Products"],["banners","Live flyers"]];
+  $("stats").innerHTML=it.map(([c,l])=>`<div class="glass stat"><b class="big" data-c="${c}">—</b><span>${l}</span></div>`).join("");
+  it.forEach(async([c])=>{try{count(document.querySelector(`[data-c=${c}]`),(await getCountFromServer(collection(db,c))).data().count)}catch(e){}});
+}
+async function staff(){try{const r=await getAll("staff");$("staffList").innerHTML=r.length?r.map(s=>`<div class="item">${av(s.name)}<div class="m"><strong>${esc(s.name)}</strong><small>${esc(s.email)} · ${esc(s.phone)}</small><br><span class="chip">${esc(s.role)}</span><span class="chip ${s.status==="active"?"ok":"off"}">${esc(s.status)}</span></div>
+ <div class="acts"><button class="btn gh sm" data-a="tgS" data-id="${esc(s.id)}" data-v="${s.status}">${s.status==="active"?"Suspend":"Reactivate"}</button><button class="btn dn sm" data-a="delS" data-id="${esc(s.id)}">Remove</button></div></div>`).join(""):empty("No team members yet. Add your first one.")}catch(e){$("staffList").innerHTML=empty("Couldn't load the team.")}}
+async function cat(){try{cats=await getAll("categories");$("catList").innerHTML=cats.length?cats.map(c=>`<div class="item">${av(c.name)}<div class="m"><strong>${esc(c.name)}</strong></div><button class="btn dn sm" data-a="delC" data-id="${c.id}">Delete</button></div>`).join(""):empty("No categories yet.");
+ $("pc").innerHTML=cats.length?cats.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join(""):'<option value="">Add a category first</option>'}catch(e){$("catList").innerHTML=empty("Couldn't load categories.")}}
+async function prods(){try{const r=await getAll("products");$("prodList").innerHTML=r.length?r.map(p=>`<div class="item">${p.imageUrl?`<img class="av" src="${esc(p.imageUrl)}" alt="">`:av(p.name)}<div class="m"><strong>${esc(p.name)}</strong><small>₹${esc(p.price)} / ${esc(p.unit)}</small><br><span class="chip ${p.active?"ok":"off"}">${p.active?"Visible":"Hidden"}</span>${p.isFood?`<span class="chip">Dine-in</span>`:""}</div>
+ <div class="acts"><button class="btn gh sm" data-a="tgF" data-id="${p.id}" data-v="${!!p.isFood}">${p.isFood?"Not food":"Mark as food"}</button><button class="btn gh sm" data-a="tgP" data-id="${p.id}" data-v="${p.active}">${p.active?"Hide":"Show"}</button><button class="btn dn sm" data-a="delP" data-id="${p.id}">Delete</button></div></div>`).join(""):empty("No products yet.")}catch(e){$("prodList").innerHTML=empty("Couldn't load products.")}}
+async function banners(){try{const r=(await getAll("banners")).sort((a,b)=>(a.position||0)-(b.position||0));$("banList").innerHTML=r.length?r.map(b=>`<div class="item"><img class="av" src="${esc(b.imageUrl)}" alt=""><div class="m"><strong>${esc(b.title)}</strong><small>Position ${esc(b.position)}</small><br><span class="chip ${b.active?"ok":"off"}">${b.active?"Live":"Off"}</span></div>
+ <div class="acts"><button class="btn gh sm" data-a="tgB" data-id="${b.id}" data-v="${b.active}">${b.active?"Turn off":"Turn on"}</button><button class="btn dn sm" data-a="delB" data-id="${b.id}">Delete</button></div></div>`).join(""):empty("No flyers yet. The homepage shows its built-in ones until you publish.")}catch(e){$("banList").innerHTML=empty("Couldn't load flyers.")}}
+const custRow=c=>{const a=c.address||{};return `<div class="item">${av(c.name)}<div class="m"><strong>${esc(c.name)}</strong><small>${esc(c.email)} · ${esc(c.phone)}</small><br><span class="chip">ID ${esc(c.customerId)}</span><span class="chip">${esc(a.buildingCode)}-${esc(a.buildingNumber)}, Floor ${esc(a.floorNumber)}, Flat ${esc(a.flatNumber)}</span></div></div>`};
+async function cust(){try{custs=await getAll("users",300);drawCust()}catch(e){$("custList").innerHTML=empty("Couldn't load customers.")}}
+function drawCust(){const q=$("q").value.trim().toLowerCase(),r=custs.filter(c=>!q||[c.name,c.email,c.phone,c.customerId].join(" ").toLowerCase().includes(q));$("custList").innerHTML=r.length?r.map(custRow).join(""):empty(q?"No customer matches that search.":"No customers have registered yet.")}
+$("q").oninput=drawCust;
+async function logs(){try{const r=(await getAll("auditLogs",60)).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ const row=l=>`<div class="item"><div class="m"><strong>${esc(l.action)}</strong><small>${esc(l.recordId)} · ${when(l.createdAt)}</small></div></div>`;
+ $("logList").innerHTML=r.length?r.map(row).join(""):empty("No activity yet.");$("homeLog").innerHTML=r.length?r.slice(0,4).map(row).join(""):empty("Nothing yet.")}catch(e){$("logList").innerHTML=empty("Couldn't load activity.")}}
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openD(b.dataset.open));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeD);
+$("sp").oninput=e=>e.target.value=e.target.value.replace(/\D/g,"");
+$("addStaff").onclick=e=>run(e.target,"Adding…",async()=>{const n=$("sn").value.trim(),m=$("se").value.trim().toLowerCase(),p=$("sp").value,r=$("sr").value;
+ if(n.length<2)throw new Error("Enter the full name.");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))throw new Error("Enter a valid Google email.");if(!/^[6-9]\d{9}$/.test(p))throw new Error("Enter a valid 10-digit mobile number.");if(m===SUPER)throw new Error("That email is the Super Admin.");
+ await setDoc(doc(db,"staff",m),{name:n,email:m,phone:p,role:r,status:"active",createdBy:uid,createdAt:serverTimestamp()});audit("staff.create",m,{role:r});["sn","se","sp"].forEach(i=>$(i).value="");closeD();toast("Team member added");staff();stats();logs()});
+$("addCat").onclick=e=>run(e.target,"Adding…",async()=>{const n=$("cn").value.trim();if(n.length<2)throw new Error("Enter a category name.");const r=await addDoc(collection(db,"categories"),{name:n,createdAt:serverTimestamp()});audit("category.create",r.id);$("cn").value="";closeD();toast("Category added");cat();logs()});
+$("addProd").onclick=e=>run(e.target,"Saving…",async()=>{const v={name:$("pn").value.trim(),description:$("pd").value.trim(),categoryId:$("pc").value,unit:$("pu").value.trim(),price:parseFloat($("pr").value),lowStock:parseInt($("pl").value)||0};
+ if(v.name.length<2)throw new Error("Enter the product name.");if(!v.categoryId)throw new Error("Add a category first, then pick it.");if(!v.unit)throw new Error("Enter the unit.");if(!(v.price>=0))throw new Error("Enter a valid price.");
+ const img=await photo($("pi").files[0]);const r=await addDoc(collection(db,"products"),{...v,imageUrl:img,active:true,buyOnce:$("po").checked,subscribable:$("ps").checked,isFood:$("pf").checked,createdAt:serverTimestamp()});
+ audit("product.create",r.id,{price:v.price});["pn","pd","pu","pr","pi"].forEach(i=>$(i).value="");closeD();toast("Product saved");prods();stats();logs()});
+$("addBan").onclick=e=>run(e.target,"Publishing…",async()=>{const t=$("bt").value.trim();if(!t)throw new Error("Enter a title.");if(!$("bf").files[0])throw new Error("Choose a flyer image.");
+ const s=$("bs").value,en=$("be").value;if(s&&en&&en<s)throw new Error("The end date is before the start date.");const img=await photo($("bf").files[0]);
+ const d={title:t,description:$("bd").value.trim(),imageUrl:img,position:parseInt($("bp").value)||1,active:$("ba").checked,createdAt:serverTimestamp()};
+ if(s)d.start=Timestamp.fromDate(new Date(s+"T00:00:00"));if(en)d.end=Timestamp.fromDate(new Date(en+"T23:59:59"));
+ const r=await addDoc(collection(db,"banners"),d);audit("banner.create",r.id);["bt","bd","bf","bs","be"].forEach(i=>$(i).value="");closeD();toast("Flyer published");banners();stats();logs()});
+document.querySelector(".shell").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const{a,id,v}=b.dataset;
+ const map={tgS:["staff",staff],tgP:["products",prods],tgF:["products",prods],tgB:["banners",banners]},del={delS:["staff","Remove this team member?",staff],delC:["categories","Delete this category?",cat],delP:["products","Delete this product?",prods],delB:["banners","Delete this flyer?",banners]}[a];
+ try{if(map[a]){const f=a==="tgS"?"status":a==="tgF"?"isFood":"active",nv=a==="tgS"?(v==="active"?"suspended":"active"):v!=="true";if(a==="tgS"&&!await ask("Change access?",`This sets the account to ${nv}.`))return;await updateDoc(doc(db,map[a][0],id),{[f]:nv});audit(map[a][0]+".update",id,{[f]:nv});map[a][1]();toast("Updated");logs()}
+ if(del){if(!await ask(del[1],"This can't be undone."))return;await deleteDoc(doc(db,del[0],id));audit(del[0]+".delete",id);del[2]();stats();logs();toast("Deleted")}}catch(err){toast("Couldn't complete that. Try again.")}});
+const SDEF={openTime:"07:00",cutoffTime:"22:00",slotStart:7,slotEnd:21,maxPerSlot:10,leadHours:1,tiers:[{min:0,fee:30},{min:200,fee:15},{min:500,fee:0}]};
+async function loadSettings(){try{const s=await getDoc(doc(db,"settings","store")),v={...SDEF,...(s.exists()?s.data():{})};
+ $("stOpen").value=v.openTime;$("stCut").value=v.cutoffTime;$("stS").value=v.slotStart;$("stE").value=v.slotEnd;$("stM").value=v.maxPerSlot;$("stL").value=v.leadHours;
+ $("tiers").innerHTML=[0,1,2,3].map(i=>{const t=v.tiers[i]||{};return `<div class="g2"><div><label for="tm${i}">Order value from (₹)</label><input id="tm${i}" type="number" min="0" value="${t.min??""}"></div><div><label for="tf${i}">Delivery charge (₹)</label><input id="tf${i}" type="number" min="0" value="${t.fee??""}"></div></div>`}).join("")}catch(e){toast("Couldn't load settings.")}}
+$("saveSet").onclick=e=>run(e.target,"Saving…",async()=>{
+ const v={openTime:$("stOpen").value,cutoffTime:$("stCut").value,slotStart:parseInt($("stS").value),slotEnd:parseInt($("stE").value),maxPerSlot:parseInt($("stM").value),leadHours:parseInt($("stL").value)};
+ if(!v.openTime||!v.cutoffTime||v.openTime>=v.cutoffTime)throw new Error("The last order time must be after the opening time.");
+ if(!(v.slotStart>=0&&v.slotEnd<=24&&v.slotStart<v.slotEnd))throw new Error("Check the first and last slot hours.");
+ if(!(v.maxPerSlot>=1))throw new Error("Max deliveries per slot must be at least 1.");if(!(v.leadHours>=0))v.leadHours=0;
+ const tiers=[0,1,2,3].filter(i=>$("tm"+i).value!==""&&$("tf"+i).value!=="").map(i=>({min:parseFloat($("tm"+i).value),fee:parseFloat($("tf"+i).value)})).sort((a,b)=>a.min-b.min);
+ if(!tiers.length||tiers[0].min!==0)throw new Error("The first delivery tier must start at ₹0.");if(tiers.some(t=>!(t.min>=0&&t.fee>=0)))throw new Error("Tiers can't be negative.");
+ await setDoc(doc(db,"settings","store"),{...v,tiers,updatedAt:serverTimestamp(),updatedBy:uid});audit("settings.update","store",v);toast("Settings saved")});
+function watch(col,fn){let f=true,t;return onSnapshot(query(collection(db,col),limit(200)),()=>{if(f){f=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
+$("lo").onclick=async()=>{if(await ask("Log out?","You will need to sign in with Google again.")){await signOut(auth);location.href="index.html"}};
+onAuthStateChanged(auth,async u=>{
+ if(!u||(u.email||"").toLowerCase()!==SUPER||!u.emailVerified)return location.replace("index.html");
+ if(Date.now()-new Date(u.metadata.lastSignInTime)>60*864e5){await signOut(auth);return location.replace("index.html")}
+ uid=u.uid;$("pe").textContent=u.email;stats();staff();cat();prods();banners();cust();logs();loadSettings();
+ watch("staff",()=>{staff();stats()});watch("products",()=>{prods();stats()});watch("categories",cat);watch("banners",()=>{banners();stats()});watch("users",()=>{cust();stats()});watch("auditLogs",logs);watch("settings",loadSettings)});
+</script></body></html>

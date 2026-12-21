@@ -1,0 +1,31 @@
+{
+  "name": "Jolly Jecker — Your Happy Adda",
+  "short_name": "Jolly Jecker",
+  "description": "Jolly Jecker store, Uniworld City, Newtown, Kolkata",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0B09",
+  "theme_color": "#0F0B09",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F0B09">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jolly Jecker"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Login — Jolly Jecker</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0B09;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#F6EDE4;--mu:#A89888;--or:#FF6B1A;--am:#FFB547;--grad:linear-gradient(135deg,#FF6B1A,#FFB547);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;min-height:100dvh;overflow-x:hidden;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Manrope",sans-serif;letter-spacing:-.03em}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.36;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.o1{width:440px;height:440px;background:#FF6B1A;top:-140px;right:-90px}.o2{width:380px;height:380px;background:#B8325A;bottom:-120px;left:5%;animation-delay:-6s}
+@keyframes fl{to{transform:translate(-50px,60px) scale(1.15)}}
+@keyframes in{from{opacity:0;transform:translateY(24px)}}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand img,.brand .jj{height:46px;width:46px;border-radius:14px;object-fit:contain;background:#fff}
+.brand .jj{display:none;place-items:center;color:#1a0e05;font:800 1.1rem "Manrope";background:var(--grad)}
+.brand b{font:800 1.4rem/1 "Manrope";letter-spacing:-.02em;display:block}.brand small{color:var(--am);font-weight:700}
+.btn{width:100%;border:0;cursor:pointer;font:700 1.02rem "Inter";padding:16px;border-radius:999px;min-height:56px;transition:transform .25s var(--ease),box-shadow .25s;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}.btn:focus-visible{outline:2px solid var(--am);outline-offset:3px}.btn:disabled{opacity:.55}
+.p{color:#1a0e05;background:var(--grad);box-shadow:0 16px 36px -14px var(--or)}.g{background:var(--panel);color:var(--tx);border:1px solid var(--line);backdrop-filter:blur(10px)}.w{background:#fff;color:#1f1f1f;box-shadow:0 16px 36px -18px rgba(255,255,255,.5)}
+.err{color:#FF8A94;font-size:.9rem;font-weight:700;min-height:1.3em;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{position:relative;max-width:480px;margin:auto;min-height:calc(100dvh - 36px);display:flex;flex-direction:column;justify-content:center;gap:26px;animation:in .8s var(--ease) both}
+.card{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);border-radius:32px;padding:30px 24px}
+.card h1{font-size:2.4rem;line-height:1;font-weight:800}.card p{color:var(--mu);margin:10px 0 26px}
+.steps{display:grid;gap:12px;margin-top:22px}.steps div{display:flex;gap:12px;align-items:center;color:var(--mu);font-size:.9rem}
+.steps i{width:34px;height:34px;border-radius:11px;background:rgba(255,107,26,.15);color:var(--am);display:grid;place-items:center;font:800 .85rem "Manrope";font-style:normal;flex:none}
+.back{color:var(--mu);text-decoration:none;font-weight:700;font-size:.9rem;display:inline-flex;gap:6px;align-items:center}.back:hover{color:var(--tx)}
+.nf{display:none;margin-top:18px;padding:18px;border-radius:20px;background:rgba(255,92,108,.1);border:1px solid rgba(255,92,108,.35);animation:in .5s var(--ease)}
+.nf.on{display:block}.nf p{margin:0 0 14px;color:var(--tx)}.nf .btn{min-height:48px;padding:12px}
+.side{display:none}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid #ccc;border-top-color:#1f1f1f;animation:r .8s linear infinite;display:none}@keyframes r{to{transform:rotate(360deg)}}
+.loading .spin{display:block}.loading .gl{display:none}
+@media(min-width:900px){
+ .wrap{max-width:1040px;display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center}
+ .side{display:block}.side h2{font:800 3.6rem/1 "Manrope";letter-spacing:-.04em;margin:30px 0 16px}.side p{color:var(--mu);max-width:36ch;font-size:1.1rem}
+ .side .pill{display:inline-block;margin:22px 8px 0 0;padding:9px 16px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:.85rem}
+ .card{padding:42px 38px}.top{display:none}
+}
+
+/* ===== professional polish ===== */
+:root{--r:14px;--bd:rgba(255,255,255,.09);--sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -28px rgba(0,0,0,.75)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.03em}
+.orb{opacity:.18}
+svg.i{stroke-width:1.6}
+.btn{border-radius:var(--r);font:600 .95rem 'Inter',sans-serif;letter-spacing:-.005em;min-height:48px;padding:0 22px;color:#1a0e05;background:linear-gradient(180deg,#FFA94F,#FF7A1A);border:1px solid rgba(255,255,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 12px 26px -12px rgba(255,122,26,.8);transition:transform .2s var(--ease),box-shadow .2s,filter .2s,background .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 16px 30px -12px rgba(255,122,26,.9)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.96)}
+.btn:focus-visible{outline:2px solid #FFC98A;outline-offset:3px}
+.btn.gh,.btn.g{background:rgba(255,255,255,.055);color:var(--tx);border:1px solid rgba(255,255,255,.13);box-shadow:0 1px 0 rgba(255,255,255,.05) inset;backdrop-filter:blur(10px)}
+.btn.gh:hover,.btn.g:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.btn.dn{background:rgba(255,92,108,.1);color:#FF8A94;border:1px solid rgba(255,92,108,.32);box-shadow:none}
+.btn.dn:hover{background:rgba(255,92,108,.18)}
+.btn.w{background:#fff;color:#1f1f1f;border:1px solid #fff;box-shadow:0 12px 28px -14px rgba(255,255,255,.6)}
+.btn.p{background:linear-gradient(180deg,#FFA94F,#FF7A1A)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.5;transform:none;filter:none}
+input,select,textarea{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);min-height:48px;font-family:'Inter',sans-serif}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.2)}
+input:focus,select:focus,textarea:focus{border-color:#FF8A3D;box-shadow:0 0 0 4px rgba(255,122,26,.16);background:rgba(255,255,255,.06)}
+label{font-size:.78rem;letter-spacing:.03em;font-weight:600}
+.glass,.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh)}
+.item{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--bd);transition:background .25s,border-color .25s}
+.item:hover{transform:none;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16)}
+.av{border-radius:12px;background:linear-gradient(135deg,#FF9A3D,#F2590A);color:#fff}
+.head h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800}.head p{font-size:.95rem}
+.stat{display:flex;flex-direction:column-reverse;gap:6px}.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600}.stat .big{font-size:2.1rem}
+.chip{border-radius:8px;font-weight:600;letter-spacing:.01em;padding:3px 9px}
+.empty{border-radius:18px;border-color:rgba(255,255,255,.12)}
+.kv{padding:11px 0}
+#toast{background:#1d1511;color:var(--tx);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 24px 48px -20px #000;font-weight:600}
+.cm>div,.dr{border-color:var(--bd)}.dr{background:#140d09}
+.x{border-radius:12px}
+aside.x{left:10px;right:10px;bottom:calc(10px + var(--pb));border:1px solid var(--bd);border-radius:20px;background:rgba(22,14,10,.88);box-shadow:0 20px 40px -20px #000}
+nav button{border-radius:14px;font:500 .66rem 'Inter',sans-serif}
+nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
+.sl,.seg,.seg button,.opt,.st{border-radius:12px}.seg button.on,.sl.on{box-shadow:0 8px 20px -10px rgba(255,122,26,.8)}
+.wal{border:1px solid rgba(255,255,255,.28);border-radius:24px}
+@media(min-width:1000px){
+ aside{left:0;right:auto;top:0;bottom:0;border-radius:0;border-width:0 1px 0 0;background:rgba(18,11,8,.9);box-shadow:none}
+ nav button{font-size:.92rem;font-weight:500}nav button.on{box-shadow:inset 3px 0 0 #FF7A1A;border-radius:0 14px 14px 0}
+ nav button:not(.on):hover{transform:none}
+}
+</style></head><body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap">
+ <div class="side"><a class="brand" href="index.html"><img src="jjLogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="jj">JJ</div><div><b>Jolly Jecker</b><small>Your Happy Adda</small></div></a>
+  <h2>Welcome back.</h2><p>Jolly Jecker, Uniworld City, Newtown, Kolkata.</p><span class="pill">8420052311</span><span class="pill">@jollyjeckeradda</span></div>
+ <div>
+  <a class="brand top" href="index.html" style="margin-bottom:22px"><img src="jjLogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><div class="jj">JJ</div><div><b>Jolly Jecker</b><small>Your Happy Adda</small></div></a>
+  <div class="card">
+   <h1>Welcome back</h1><p>Sign in with the Google account you registered with.</p>
+   <button class="btn w" id="gbtn"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span class="spin"></span><span>Continue with Google</span></button>
+   <div class="err" id="msg" role="alert" style="margin-top:14px"></div>
+   <div class="nf" id="nf"><p>Your account does not exist. Please register as a customer first.</p><a class="btn p" href="register.html">Register as customer</a></div>
+   
+  </div>
+  <p style="text-align:center;margin-top:20px"><a class="back" href="index.html">‹ Back to home</a> <span style="color:var(--mu)"> · New here? </span><a class="back" style="color:var(--am)" href="register.html">Register</a></p>
+ </div>
+</div>
+<style>
+#pwa{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(440px,calc(100% - 24px));z-index:65;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:rgba(24,16,11,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 48px -20px #000;color:#F6EDE4;font:500 .85rem/1.35 Inter,system-ui,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+#pwa.on{transform:translate(-50%,0)}#pwa img{width:42px;height:42px;border-radius:11px;flex:none}#pwa div{flex:1;min-width:0}#pwa b{display:block;font:700 .95rem Manrope,sans-serif}#pwa span{color:#A89888}
+#pwaGo{border:0;cursor:pointer;border-radius:10px;padding:0 14px;min-height:38px;font:600 .85rem Inter,system-ui,sans-serif;background:linear-gradient(180deg,#FFA94F,#FF7A1A);color:#1a0e05}
+#pwaX{border:0;background:none;color:#A89888;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px 8px}
+</style>
+<div id="pwa" role="dialog" aria-label="Install Jolly Jecker"><img src="icon-192.png" alt=""><div><b>Install Jolly Jecker</b><span id="pwaT">Add it to your home screen to open it like an app.</span></div><button id="pwaGo">Install</button><button id="pwaX" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+ var el=document.getElementById("pwa"),go=document.getElementById("pwaGo"),txt=document.getElementById("pwaT"),btn=document.getElementById("pwaBtn"),KEY="jjInstallSnooze",dp=null;
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone||!el)return;
+ var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function snoozed(){try{return Date.now()<(+localStorage.getItem(KEY)||0)}catch(e){return false}}
+ function show(){el.classList.add("on")}
+ function hide(){el.classList.remove("on")}
+ function iosMode(){go.style.display="none";txt.innerHTML="Tap the <b>Share</b> button, then <b>Add to Home Screen</b>."}
+ if(ios){iosMode();if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)});
+ addEventListener("appinstalled",function(){hide();if(btn)btn.style.display="none"});
+ go.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;hide()})};
+ document.getElementById("pwaX").onclick=function(){hide();try{localStorage.setItem(KEY,Date.now()+6048e5)}catch(e){}};
+ if(btn)btn.onclick=function(){if(dp)dp.prompt();else show()};
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,browserLocalPersistence,setPersistence} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAZPD4VO8Ln204WJFGbJHRnYhRUTUAPVbs",authDomain:"jollyjecker-uniworld.firebaseapp.com",projectId:"jollyjecker-uniworld",storageBucket:"jollyjecker-uniworld.firebasestorage.app",messagingSenderId:"725255683637",appId:"1:725255683637:web:5ef586d334c8617dea3b7c",measurementId:"G-PCXBSE7FD6"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i);
+const SUPER="aaravhfs@gmail.com",DASH={customer:"customer-dashboard.html",employee:"store-dashboard.html",management:"management-dashboard.html",delivery:"delivery-dashboard.html",superadmin:"superadmin-dashboard.html"};
+async function resolve(u){
+  const mail=(u.email||"").toLowerCase();
+  if(mail===SUPER&&u.emailVerified)return{role:"superadmin",status:"active"};
+  const s=await getDoc(doc(db,"staff",mail));
+  if(s.exists())return{role:s.data().role,status:s.data().status};
+  const c=await getDoc(doc(db,"users",u.uid));
+  return c.exists()?{role:"customer",status:c.data().status}:null;
+}
+const old=u=>Date.now()-new Date(u.metadata.lastSignInTime).getTime()>60*864e5;
+const busy=b=>{$("gbtn").disabled=b;$("gbtn").classList.toggle("loading",b)};
+let signing=false;
+$("gbtn").onclick=async()=>{
+  $("msg").textContent="";$("nf").classList.remove("on");busy(true);signing=true;
+  try{
+    await setPersistence(auth,browserLocalPersistence);
+    const u=(await signInWithPopup(auth,new GoogleAuthProvider())).user,r=await resolve(u);
+    if(!r){await signOut(auth);$("nf").classList.add("on");return}
+    if(r.status!=="active"){await signOut(auth);$("msg").textContent="This account is not active. Please contact the store.";return}
+    location.href=DASH[r.role]||DASH.customer;
+  }catch(e){$("msg").textContent=e.code==="auth/popup-closed-by-user"?"Sign-in cancelled.":e.code==="auth/popup-blocked"?"Your browser blocked the sign-in window. Allow pop-ups and try again.":"Couldn't sign you in. Check your connection and try again."}
+  finally{busy(false);signing=false}
+};
+onAuthStateChanged(auth,async u=>{
+  if(!u||signing)return;
+  if(old(u)){await signOut(auth);$("msg").textContent="For your security, please sign in with Google again.";return}
+  try{const r=await resolve(u);if(r&&r.status==="active")location.replace(DASH[r.role]||DASH.customer)}catch(e){}
+});
+</script></body></html>

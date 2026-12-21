@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F0B09">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jolly Jecker"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0B09;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);--tx:#F6EDE4;--mu:#A89888;--or:#FF6B1A;--am:#FFB547;--rd:#FF5C6C;--gr:#5EE0A0;--grad:linear-gradient(135deg,#FF6B1A,#FFB547);--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.02em}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.32;pointer-events:none;animation:fl 16s ease-in-out infinite alternate}
+.o1{width:420px;height:420px;background:#FF6B1A;top:-120px;right:-80px}.o2{width:360px;height:360px;background:#B8325A;bottom:-100px;left:10%;animation-delay:-6s}
+@keyframes fl{to{transform:translate(-50px,60px) scale(1.15)}}
+aside{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:8px 10px calc(8px + var(--pb));background:rgba(15,11,9,.84);backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+.logo{display:none}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 62px;border:0;background:none;color:var(--mu);font:500 .66rem 'Inter';padding:8px 4px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s var(--ease)}
+nav button.on{color:#1a0e05;background:var(--grad);font-weight:700}
+nav button:focus-visible,.btn:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.shell{position:relative;z-index:1;padding:calc(18px + var(--pt)) 16px calc(100px + var(--pb));max-width:1180px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:clamp(2rem,6vw,3.1rem);font-weight:800;line-height:1}.head p{color:var(--mu);margin-top:6px}
+.view{display:none}.view.on{display:block}.view.on>*{animation:up .6s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;backdrop-filter:blur(14px);margin-bottom:14px}
+.bento{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}.bento .glass{margin:0}
+.stat .big{font-size:2.4rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:block}.stat span{color:var(--mu);font-size:.9rem}
+.btn{border:0;cursor:pointer;font:700 .92rem 'Inter';padding:12px 20px;border-radius:999px;color:#1a0e05;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform .25s var(--ease);box-shadow:0 10px 30px -12px var(--or);text-decoration:none}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.55}.btn.full{width:100%}
+.btn.gh{background:var(--panel);color:var(--tx);border:1px solid var(--line);box-shadow:none}.btn.dn{background:rgba(255,92,108,.14);color:var(--rd);border:1px solid rgba(255,92,108,.35);box-shadow:none}.btn.sm{min-height:36px;padding:7px 14px;font-size:.8rem}
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid var(--line);flex-wrap:wrap}
+.av{width:46px;height:46px;border-radius:14px;background:var(--grad);color:#1a0e05;font:800 1.1rem 'Manrope';display:grid;place-items:center;flex:none}
+.item .m{flex:1;min-width:180px}.item strong{display:block;overflow-wrap:anywhere}.item small{color:var(--mu)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(255,181,71,.15);color:var(--am);margin:4px 6px 0 0}.chip.off{background:rgba(255,92,108,.15);color:var(--rd)}.chip.ok{background:rgba(94,224,160,.15);color:var(--gr)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{padding:34px;text-align:center;color:var(--mu);border:1.5px dashed var(--line);border-radius:20px}
+label{display:block;font-weight:700;font-size:.82rem;color:var(--mu);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:46px;transition:.25s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--or);box-shadow:0 0 0 4px rgba(255,107,26,.18)}select option{background:#1c1411}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-size:.92rem;font-weight:500}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--or);flex:none}
+.back{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}.back.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;z-index:41;right:0;bottom:0;top:0;width:min(460px,100%);background:#171009;border-left:1px solid var(--line);padding:calc(22px + var(--pt)) 22px calc(22px + var(--pb));overflow-y:auto;transform:translateX(105%);transition:transform .5s var(--ease)}
+.dr.on{transform:none}.dr h2{font-size:1.7rem;margin-bottom:4px}.x{position:absolute;right:16px;top:calc(16px + var(--pt));width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--tx);cursor:pointer;display:grid;place-items:center}
+.cm{position:fixed;z-index:60;inset:0;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px)}.cm.on{display:grid}
+.cm>div{background:#1c1411;border:1px solid var(--line);border-radius:26px;padding:26px;max-width:380px;width:100%;animation:pop .45s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.cm .acts{margin-top:20px}.cm .btn{flex:1}
+#toast{position:fixed;left:50%;top:calc(16px + var(--pt));transform:translate(-50%,-90px);background:#fff;color:#1a0e05;font-weight:700;padding:12px 20px;border-radius:999px;z-index:70;transition:transform .5s var(--ease);max-width:90vw}#toast.on{transform:translate(-50%,0)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv span{color:var(--mu)}
+@media(min-width:1000px){
+ aside{top:0;bottom:0;right:auto;width:256px;padding:26px 16px;border:0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+ .logo{display:flex;align-items:center;gap:12px;padding:0 8px}.logo img,.logo i{width:44px;height:44px;border-radius:14px;object-fit:contain;background:#fff}.logo i{display:none;place-items:center;background:var(--grad);color:#1a0e05;font:800 1rem 'Manrope';font-style:normal}
+ .logo b{font:800 1.15rem 'Manrope';display:block;line-height:1}.logo small{color:var(--mu)}
+ nav{flex-direction:column;gap:6px;overflow:visible}nav button{flex:none;flex-direction:row;gap:14px;font-size:.95rem;padding:13px 16px;border-radius:16px}nav button:not(.on):hover{background:var(--panel);color:var(--tx);transform:translateX(4px)}
+ .shell{margin-left:256px;max-width:none;padding:44px 48px 60px}.bento{grid-template-columns:repeat(4,1fr)}.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}.two .glass{margin:0}
+}
+@media print{body>*:not(#dRec){display:none!important}#dRec{position:static;transform:none;width:100%;border:0;background:#fff;color:#000}#dRec .x,#dRec .btn{display:none}#dRec .kv span{color:#444}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== professional polish ===== */
+:root{--r:14px;--bd:rgba(255,255,255,.09);--sh:0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -28px rgba(0,0,0,.75)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,.big{font-family:'Manrope',sans-serif;letter-spacing:-.03em}
+.orb{opacity:.18}
+svg.i{stroke-width:1.6}
+.btn{border-radius:var(--r);font:600 .95rem 'Inter',sans-serif;letter-spacing:-.005em;min-height:48px;padding:0 22px;color:#1a0e05;background:linear-gradient(180deg,#FFA94F,#FF7A1A);border:1px solid rgba(255,255,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 12px 26px -12px rgba(255,122,26,.8);transition:transform .2s var(--ease),box-shadow .2s,filter .2s,background .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 16px 30px -12px rgba(255,122,26,.9)}
+.btn:active{transform:translateY(0) scale(.985);filter:brightness(.96)}
+.btn:focus-visible{outline:2px solid #FFC98A;outline-offset:3px}
+.btn.gh,.btn.g{background:rgba(255,255,255,.055);color:var(--tx);border:1px solid rgba(255,255,255,.13);box-shadow:0 1px 0 rgba(255,255,255,.05) inset;backdrop-filter:blur(10px)}
+.btn.gh:hover,.btn.g:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.btn.dn{background:rgba(255,92,108,.1);color:#FF8A94;border:1px solid rgba(255,92,108,.32);box-shadow:none}
+.btn.dn:hover{background:rgba(255,92,108,.18)}
+.btn.w{background:#fff;color:#1f1f1f;border:1px solid #fff;box-shadow:0 12px 28px -14px rgba(255,255,255,.6)}
+.btn.p{background:linear-gradient(180deg,#FFA94F,#FF7A1A)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:.82rem;border-radius:10px}
+.btn:disabled{opacity:.5;transform:none;filter:none}
+input,select,textarea{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.11);min-height:48px;font-family:'Inter',sans-serif}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.2)}
+input:focus,select:focus,textarea:focus{border-color:#FF8A3D;box-shadow:0 0 0 4px rgba(255,122,26,.16);background:rgba(255,255,255,.06)}
+label{font-size:.78rem;letter-spacing:.03em;font-weight:600}
+.glass,.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh)}
+.item{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--bd);transition:background .25s,border-color .25s}
+.item:hover{transform:none;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16)}
+.av{border-radius:12px;background:linear-gradient(135deg,#FF9A3D,#F2590A);color:#fff}
+.head h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800}.head p{font-size:.95rem}
+.stat{display:flex;flex-direction:column-reverse;gap:6px}.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600}.stat .big{font-size:2.1rem}
+.chip{border-radius:8px;font-weight:600;letter-spacing:.01em;padding:3px 9px}
+.empty{border-radius:18px;border-color:rgba(255,255,255,.12)}
+.kv{padding:11px 0}
+#toast{background:#1d1511;color:var(--tx);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 24px 48px -20px #000;font-weight:600}
+.cm>div,.dr{border-color:var(--bd)}.dr{background:#140d09}
+.x{border-radius:12px}
+aside{left:10px;right:10px;bottom:calc(10px + var(--pb));border:1px solid var(--bd);border-radius:20px;background:rgba(22,14,10,.88);box-shadow:0 20px 40px -20px #000}
+nav button{border-radius:14px;font:500 .66rem 'Inter',sans-serif}
+nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
+.sl,.seg,.seg button,.opt,.st{border-radius:12px}.seg button.on,.sl.on{box-shadow:0 8px 20px -10px rgba(255,122,26,.8)}
+.wal{border:1px solid rgba(255,255,255,.28);border-radius:24px}
+@media(min-width:1000px){
+ aside{left:0;right:auto;top:0;bottom:0;border-radius:0;border-width:0 1px 0 0;background:rgba(18,11,8,.9);box-shadow:none}
+ nav button{font-size:.92rem;font-weight:500}nav button.on{box-shadow:inset 3px 0 0 #FF7A1A;border-radius:0 14px 14px 0}
+ nav button:not(.on):hover{transform:none}
+}
+</style>
+<title>Deliveries — Jolly Jecker</title>
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-staff" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3.2 2.6 3.5 6"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="i-cust" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16c.5-1.8 1.8-2.6 3.5-2.6s3 .8 3.5 2.6M15 10h3.5M15 13.5h3.5"/></symbol>
+<symbol id="i-wal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l9-3v3"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8M6 19a2 2 0 100-4 2 2 0 000 4zM18 19a2 2 0 100-4 2 2 0 000 4z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.5 4-6.5 8-6.5s7.2 2 8 6.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+</defs></svg>
+<div class="orb o1"></div><div class="orb o2"></div>
+<aside><div class="logo"><img src="jjLogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><i>JJ</i><div><b>Jolly Jecker</b><small id="portal"></small></div></div><nav id="nav" aria-label="Main"></nav></aside>
+<div class="shell">
+<section class="view" id="v-today"><div class="head"><div><h1 id="hello">Deliveries</h1><p>Only your assigned drops.</p></div></div><div class="bento" id="stats" style="--i:1;margin-bottom:14px"></div><div class="list" id="todo" style="--i:2"></div></section>
+<section class="view" id="v-done"><div class="head"><div><h1>History</h1><p>Delivered and failed.</p></div></div><div class="list" id="hist" style="--i:1"></div></section>
+<section class="view" id="v-profile"><div class="head"><div><h1>You</h1><p>Account and sign out.</p></div></div>
+<div class="glass" style="--i:1;max-width:520px"><div class="item" style="border:0;padding:0"><div class="av" id="pav">A</div><div class="m"><strong id="pn">—</strong><small id="pe">—</small><br><span class="chip ok" id="pr">—</span></div></div>
+<button class="btn gh full" id="pwaBtn" style="display:none;margin-bottom:12px">Install app on this device</button><button class="btn dn full" id="lo" style="margin-top:22px"><svg class="i"><use href="#i-out"/></svg>Log out</button></div>
+<p style="color:var(--mu);margin-top:20px;font-size:.85rem">Store 8420052311 · @jollyjeckeradda<br>Developed by Aarav Sinha</p></section>
+</div>
+<div class="back" id="back"></div>
+<div class="dr" id="dQr" role="dialog" aria-label="UPI QR"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Collect by UPI</h2><p id="qa" style="color:var(--mu);margin-bottom:16px"></p><img src="upiQrCode.jpg" alt="UPI QR code" style="width:100%;max-width:320px;border-radius:20px;background:#fff" onerror="this.outerHTML='<div class=empty>The UPI QR code is not uploaded yet.</div>'"></div>
+<div class="dr" id="dFail" role="dialog" aria-label="Delivery failed"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Delivery failed</h2><p style="color:var(--mu)">Tell the store what happened.</p>
+<label for="fr">Reason</label><select id="fr"><option>Customer not at home</option><option>Customer not reachable</option><option>Wrong or incomplete address</option><option>Customer refused the order</option><option>Other</option></select>
+<label for="fn">Note (optional)</label><input id="fn"><button class="btn dn full" id="fGo" style="margin-top:22px">Mark as failed</button></div>
+<div class="cm" id="dlg"><div><h3 id="dt"></h3><div id="dm" style="color:var(--mu);margin-top:8px"></div><div class="acts"><button class="btn gh" id="no">Cancel</button><button class="btn" id="yes">Confirm</button></div></div></div>
+<div id="toast" role="status"></div>
+<style>
+#pwa{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);width:min(440px,calc(100% - 24px));z-index:65;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:rgba(24,16,11,.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 48px -20px #000;color:#F6EDE4;font:500 .85rem/1.35 Inter,system-ui,sans-serif;transition:transform .55s cubic-bezier(.22,1,.36,1)}
+#pwa.on{transform:translate(-50%,0)}#pwa img{width:42px;height:42px;border-radius:11px;flex:none}#pwa div{flex:1;min-width:0}#pwa b{display:block;font:700 .95rem Manrope,sans-serif}#pwa span{color:#A89888}
+#pwaGo{border:0;cursor:pointer;border-radius:10px;padding:0 14px;min-height:38px;font:600 .85rem Inter,system-ui,sans-serif;background:linear-gradient(180deg,#FFA94F,#FF7A1A);color:#1a0e05}
+#pwaX{border:0;background:none;color:#A89888;font-size:1.5rem;line-height:1;cursor:pointer;padding:4px 8px}
+</style>
+<div id="pwa" role="dialog" aria-label="Install Jolly Jecker"><img src="icon-192.png" alt=""><div><b>Install Jolly Jecker</b><span id="pwaT">Add it to your home screen to open it like an app.</span></div><button id="pwaGo">Install</button><button id="pwaX" aria-label="Dismiss">×</button></div>
+<script>
+(function(){
+ if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+ var el=document.getElementById("pwa"),go=document.getElementById("pwaGo"),txt=document.getElementById("pwaT"),btn=document.getElementById("pwaBtn"),KEY="jjInstallSnooze",dp=null;
+ var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(standalone||!el)return;
+ var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ function snoozed(){try{return Date.now()<(+localStorage.getItem(KEY)||0)}catch(e){return false}}
+ function show(){el.classList.add("on")}
+ function hide(){el.classList.remove("on")}
+ function iosMode(){go.style.display="none";txt.innerHTML="Tap the <b>Share</b> button, then <b>Add to Home Screen</b>."}
+ if(ios){iosMode();if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)}
+ addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(btn)btn.style.display="block";if(!snoozed())setTimeout(show,2500)});
+ addEventListener("appinstalled",function(){hide();if(btn)btn.style.display="none"});
+ go.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;hide()})};
+ document.getElementById("pwaX").onclick=function(){hide();try{localStorage.setItem(KEY,Date.now()+6048e5)}catch(e){}};
+ if(btn)btn.onclick=function(){if(dp)dp.prompt();else show()};
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,getDocs,query,where,limit,serverTimestamp,runTransaction,onSnapshot,getCountFromServer,getAggregateFromServer,sum} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAZPD4VO8Ln204WJFGbJHRnYhRUTUAPVbs",authDomain:"jollyjecker-uniworld.firebaseapp.com",projectId:"jollyjecker-uniworld",storageBucket:"jollyjecker-uniworld.firebasestorage.app",messagingSenderId:"725255683637",appId:"1:725255683637:web:5ef586d334c8617dea3b7c",measurementId:"G-PCXBSE7FD6"});
+const auth=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),SUPER="aaravhfs@gmail.com";
+const ROLES=["delivery"],PORTAL="Delivery";
+const TABS=[["today","truck","To deliver"],["done","check","History"]];
+TABS.push(["profile","me","You"]);let me={};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("portal").textContent=PORTAL;
+$("nav").innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><svg class="i"><use href="#i-${t[1]}"/></svg>${t[2]}</button>`).join("");
+function show(t){if(!TABS.some(x=>x[0]===t))t=TABS[0][0];document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));scrollTo(0,0)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)location.hash=b.dataset.t};
+addEventListener("hashchange",()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3200)};
+const ask=(t,m,label="Confirm")=>new Promise(r=>{$("dt").textContent=t;$("dm").innerHTML=m;$("yes").textContent=label;$("dlg").classList.add("on");$("yes").onclick=()=>{$("dlg").classList.remove("on");r(true)};$("no").onclick=()=>{$("dlg").classList.remove("on");r(false)}});
+const openD=id=>{closeD();$(id).classList.add("on");$("back").classList.add("on")},closeD=()=>{document.querySelectorAll(".dr").forEach(d=>d.classList.remove("on"));$("back").classList.remove("on")};
+$("back").onclick=closeD;addEventListener("keydown",e=>{if(e.key==="Escape"){closeD();$("dlg").classList.remove("on")}});
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openD(b.dataset.open));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeD);
+const audit=(action,id,data)=>addDoc(collection(db,"auditLogs"),{actorUid:me.uid,actorRole:me.role,action,recordId:String(id),data:data||null,createdAt:serverTimestamp()}).catch(()=>{});
+const empty=m=>`<div class="empty">${m}</div>`;
+const av=n=>`<div class="av">${esc((n||"?")[0].toUpperCase())}</div>`;
+const when=t=>t?.toDate?t.toDate().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+const getAll=async(n,l=150,...c)=>(await getDocs(query(collection(db,n),...c,limit(l)))).docs.map(d=>({id:d.id,...d.data()}));
+const newest=r=>r.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+async function run(btn,label,fn){btn.disabled=true;const t=btn.textContent;btn.textContent=label;try{await fn()}catch(e){toast(e.message&&!e.code&&e.message.length<90?e.message:"Something went wrong. Check your connection and try again.")}btn.disabled=false;btn.textContent=t}
+function csv(rows,name){const k=[...new Set(rows.flatMap(r=>Object.keys(r)))];const f=v=>`"${String(v??"").replace(/"/g,'""')}"`;const b=new Blob([[k.map(f).join(","),...rows.map(r=>k.map(x=>f(r[x])).join(","))].join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+".csv";a.click()}
+const flat=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v?.toDate?v.toDate().toISOString():(typeof v==="object"&&v?JSON.stringify(v):v)]));
+$("lo").onclick=async()=>{if(await ask("Log out?","You will need to sign in with Google again.","Log out")){await signOut(auth);location.href="index.html"}};
+
+const DEF={openTime:"07:00",cutoffTime:"22:00",slotStart:7,slotEnd:21,maxPerSlot:10,leadHours:1,tiers:[{min:0,fee:30},{min:200,fee:15},{min:500,fee:0}]};
+const h12=h=>(h%12||12)+(h%24<12?" am":" pm");
+const slotLabel=h=>h12(h)+" – "+h12(h+1);
+const feeFor=(S,sub)=>{let f=0;[...S.tiers].sort((a,b)=>a.min-b.min).forEach(t=>{if(sub>=t.min)f=t.fee});return f};
+
+/* Live updates: re-run a loader whenever a collection changes (first snapshot skipped, loaders already ran). */
+function watch(col,fn,...c){let first=true,t;return onSnapshot(query(collection(db,col),...c,limit(200)),()=>{if(first){first=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
+let rows=[],failId=null;
+const NEXTD={assigned:["picked_up","Picked up"],picked_up:["out_for_delivery","Out for delivery"],out_for_delivery:["delivered","Delivered"]};
+const LOG={picked_up:"pickedUpAt",out_for_delivery:"outForDeliveryAt",delivered:"deliveredAt"};
+const BLD=["Height","Horizon","Cascade","Downtown","Harmony","Fresco","Garden","Vista"];
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const startMs=o=>o.deliveryDate&&o.slotKey!=null?new Date(o.deliveryDate+"T"+String(o.slotKey).padStart(2,"0")+":00:00").getTime():Infinity;
+const dayLabel=o=>{if(!o.deliveryDate)return"No date";const t=dstr(new Date()),m=dstr(new Date(Date.now()+864e5));return(o.deliveryDate===t?"Today":o.deliveryDate===m?"Tomorrow":o.deliveryDate)+(o.slot?" · "+o.slot:"")};
+async function boot(){$("hello").textContent="Hey, "+me.name.split(" ")[0];
+ onSnapshot(query(collection(db,"orders"),where("deliveryEmail","==",me.email),limit(100)),s=>{rows=newest(s.docs.map(d=>({id:d.id,...d.data()})));render()},()=>{$("todo").innerHTML=empty("Couldn't load your deliveries. Refresh to try again.")});
+ setInterval(()=>{if(rows.length)render()},60000)}
+function card(o,urgent){const a=o.address||{},n=NEXTD[o.status];return `<div class="glass" style="margin:0${urgent?";border-color:rgba(255,92,108,.5)":""}"><div class="acts" style="justify-content:space-between"><strong style="font-size:1.1rem">${esc(o.customerName)}</strong><span class="chip">${esc(o.status.replace(/_/g," "))}</span></div>
+ <div class="acts" style="margin-top:4px">${urgent?`<span class="chip off">Urgent</span>`:""}${o.kind==="subscription"?`<span class="chip">Subscription</span>`:""}<span class="chip ${urgent?"off":"ok"}">${esc(dayLabel(o))}</span></div>
+ <div class="kv"><span>Address</span><b style="text-align:right">${esc(a.buildingName)} ${esc(a.buildingNumber)}, Floor ${esc(a.floorNumber)}, Flat ${esc(a.flatNumber)}</b></div>
+ <div class="kv"><span>Items</span><b style="text-align:right">${(o.items||[]).map(i=>esc(i.qty)+" × "+esc(i.name)).join(", ")}</b></div>
+ ${o.notes?`<div class="kv"><span>Note</span><b>${esc(o.notes)}</b></div>`:""}${o.payment==="cod"?`<div class="kv"><span>Collect</span><b style="color:var(--am)">₹${esc(o.total)}</b></div>`:`<div class="kv"><span>Payment</span><b>Paid from wallet</b></div>`}
+ <div class="acts" style="margin-top:14px"><a class="btn gh" href="tel:${esc(o.phone)}">Call</a>${o.payment==="cod"?`<button class="btn gh" data-a="qr" data-id="${o.id}">UPI QR</button>`:""}<button class="btn" data-a="adv" data-id="${o.id}" data-s="${n[0]}" style="flex:1">${n[1]}</button><button class="btn dn" data-a="fail" data-id="${o.id}">Failed</button></div></div>`}
+function render(){
+ const open=rows.filter(o=>NEXTD[o.status]).sort((a,b)=>startMs(a)-startMs(b)),dn=rows.filter(o=>!NEXTD[o.status]),now=Date.now();
+ const urg=open.filter(o=>startMs(o)-now<=3600000),rest=open.filter(o=>!urg.includes(o));
+ $("stats").innerHTML=`<div class="glass stat"><b class="big">${open.length}</b><span>To deliver</span></div><div class="glass stat"><b class="big">${urg.length}</b><span>Urgent</span></div><div class="glass stat"><b class="big">${rows.filter(o=>o.status==="delivered").length}</b><span>Delivered</span></div>`;
+ const g={};rest.forEach(o=>{const b=(o.address||{}).buildingName||"Other";(g[b]=g[b]||[]).push(o)});
+ const names=[...BLD.filter(b=>g[b]),...Object.keys(g).filter(b=>!BLD.includes(b))];
+ $("todo").innerHTML=open.length?(urg.length?`<h3 style="margin:4px 0">Urgent · due within the hour <span class="chip off">${urg.length}</span></h3>${urg.map(o=>card(o,true)).join("")}`:"")+names.map(b=>`<h3 style="margin:18px 0 4px">${esc(b)} <span class="chip">${g[b].length}</span></h3>${g[b].map(o=>card(o,false)).join("")}`).join(""):empty("Nothing assigned right now. New drops appear here.");
+ $("hist").innerHTML=dn.length?dn.map(o=>`<div class="item">${av(o.customerName)}<div class="m"><strong>${esc(o.customerName)}</strong><small>${esc(dayLabel(o))}${o.failReason?" · "+esc(o.failReason):""}</small><br><span class="chip ${o.status==="delivered"?"ok":"off"}">${esc(o.status)}</span>${o.codCollected?`<span class="chip">Cash ₹${esc(o.codCollected)}</span>`:""}</div></div>`).join(""):empty("No history yet.");
+}
+async function setStatus(id,s,extra={}){await updateDoc(doc(db,"orders",id),{status:s,...extra})}
+$("fGo").onclick=e=>run(e.target,"Saving…",async()=>{const r=$("fr").value+($("fn").value.trim()?" — "+$("fn").value.trim():"");await setStatus(failId,"failed",{failedAt:serverTimestamp(),failReason:r});closeD();$("fn").value="";toast("Marked as failed")});
+document.querySelector(".shell").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const{a,id}=b.dataset,o=rows.find(x=>x.id===id);
+ try{
+  if(a==="fail"){failId=id;openD("dFail")}
+  if(a==="qr"){$("qa").textContent="Collect ₹"+o.total+" from "+o.customerName;openD("dQr")}
+  if(a==="adv"){const s=b.dataset.s;
+   if(s==="delivered"){const cod=o.payment==="cod";if(!await ask("Confirm delivery",cod?`Collect <b>₹${esc(o.total)}</b> before you confirm.`:"Confirm this order was handed over.","Delivered"))return;
+    return setStatus(id,s,{deliveredAt:serverTimestamp(),...(cod?{codCollected:o.total}:{})}).then(()=>toast("Delivered. Nice work."))}
+   await setStatus(id,s,{[LOG[s]]:serverTimestamp()});toast("Updated")}
+ }catch(err){toast("Couldn't update. Check your connection and try again.")}
+});
+onAuthStateChanged(auth,async u=>{
+ if(!u)return location.replace("login.html");
+ if(Date.now()-new Date(u.metadata.lastSignInTime)>60*864e5){await signOut(auth);return location.replace("login.html")}
+ const mail=(u.email||"").toLowerCase();let role=null,name=u.displayName||mail;
+ try{
+  if(mail===SUPER&&u.emailVerified)role="superadmin";
+  else{const s=await getDoc(doc(db,"staff",mail));if(s.exists()&&s.data().status==="active"){role=s.data().role;name=s.data().name||name}}
+ }catch(e){}
+ if(!role||(role!=="superadmin"&&!ROLES.includes(role)))return location.replace("index.html");
+ me={uid:u.uid,email:mail,name,role};$("pn").textContent=name;$("pe").textContent=mail;$("pr").textContent=role;$("pav").textContent=name[0].toUpperCase();
+ boot();
+});
+</script></body></html>
