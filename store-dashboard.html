@@ -156,6 +156,20 @@ nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
 <label for="stQ">Quantity</label><input id="stQ" type="number" inputmode="numeric" step="1"><label for="stN">Note</label><input id="stN" placeholder="Supplier, reason, invoice number">
 <button class="btn full" id="stGo" style="margin-top:22px">Save</button></div>
 <div class="dr" id="dRec" role="dialog" aria-label="Receipt"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div id="recBody"></div><button class="btn full" onclick="window.print()" style="margin-top:20px">Print receipt</button></div>
+<style>
+#alarmPill{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;border:1px solid rgba(255,255,255,.14);background:rgba(24,16,11,.9);color:#A89888;font:600 .78rem Inter,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+#alarmPill:before{content:"";width:8px;height:8px;border-radius:50%;background:#A89888}
+#alarmPill.on{color:#5EE0A0}#alarmPill.on:before{background:#5EE0A0;box-shadow:0 0 0 4px rgba(94,224,160,.2)}
+#alarmPill.wait{color:#FFB547;animation:pl 1.6s infinite}#alarmPill.wait:before{background:#FFB547}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(255,181,71,.18)}}
+.alm .shell{padding-top:calc(58px + var(--pt))}
+#alarm{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-170%);width:min(460px,calc(100% - 24px));z-index:90;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#2A0F0A;border:1px solid #FF5C6C;box-shadow:0 30px 60px -20px #000;color:#F6EDE4;transition:transform .5s var(--ease)}
+#alarm.on{transform:translate(-50%,0);animation:ringp 1.1s infinite}
+@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(255,92,108,.55),0 30px 60px -20px #000}80%,100%{box-shadow:0 0 0 16px rgba(255,92,108,0),0 30px 60px -20px #000}}
+#alarm .am{flex:1;min-width:0}#alarm b{display:block;font:800 1.05rem Manrope,sans-serif}#alarm span{color:#E8B9B0;font-size:.85rem}#alarm .aa{display:flex;flex-direction:column;gap:6px}
+</style>
+<button id="alarmPill" class="wait" aria-label="Order alarm">Tap to enable alarm</button>
+<div id="alarm" role="alertdialog" aria-live="assertive"><div class="am"><b id="alT">New order</b><span id="alS"></span></div><div class="aa"><button class="btn sm" id="alView">View</button><button class="btn dn sm" id="alStop">Stop alarm</button></div></div>
 <div class="cm" id="dlg"><div><h3 id="dt"></h3><div id="dm" style="color:var(--mu);margin-top:8px"></div><div class="acts"><button class="btn gh" id="no">Cancel</button><button class="btn" id="yes">Confirm</button></div></div></div>
 <div id="toast" role="status"></div>
 <style>
@@ -221,6 +235,7 @@ const feeFor=(S,sub)=>{let f=0;[...S.tiers].sort((a,b)=>a.min-b.min).forEach(t=>
 
 /* Live updates: re-run a loader whenever a collection changes (first snapshot skipped, loaders already ran). */
 function watch(col,fn,...c){let first=true,t;return onSnapshot(query(collection(db,col),...c,limit(200)),()=>{if(first){first=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
+const newCode=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 const CONSENT="I understand that the amount credited to my Jolly Jecker wallet is a prepaid store balance intended for purchases and subscriptions on the Jolly Jecker platform. I acknowledge that wallet recharges are subject to the displayed wallet terms and the applicable non-refundable policy. I have confirmed the recharge amount and the payment details.";
 let target=null,custs=[],boys=[],stockId=null,ords=[];
 const NEXT={pending:["confirmed","Accept"],confirmed:["packed","Mark packed"]};
@@ -228,7 +243,7 @@ const nextOf=o=>{const f=o.fulfilment||"delivery";if(f==="delivery")return NEXT[
 async function boot(){
  $("hello").textContent="Hey, "+me.name.split(" ")[0];
  const loadBoys=async()=>{try{boys=await getAll("staff",50,where("role","==","delivery"),where("status","==","active"))}catch(e){}};await loadBoys();
- stats();orders();stock();cust();$("bd").value=dstr(new Date());forecast();calls();
+ stats();orders();stock();cust();$("bd").value=dstr(new Date());forecast();calls();almStore();
  watch("orders",()=>{orders();stats();calls()});watch("products",()=>{stock();forecast()});watch("inventory",()=>{stock();forecast()});watch("users",()=>{cust();stats()});watch("subscriptions",forecast);watch("staff",()=>{loadBoys();stats()},where("role","==","delivery"));
 }
 async function stats(){
@@ -321,7 +336,8 @@ async function accept(id){
   if(w){const tref=doc(collection(db,"walletTransactions")),b=w.data().balance;
    t.set(tref,{uid:d.uid,customerId:d.customerId,customerName:d.customerName,type:"purchase",amount:-total,orderId:id,balanceBefore:b,balanceAfter:b-total,createdBy:me.uid,createdByName:me.name,createdAt:serverTimestamp()});
    t.update(wref,{balance:b-total,lastTxnId:tref.id})}
-  t.update(oref,{status:"confirmed",items,subtotal:sub,deliveryFee:fee,total,paid:!!w,confirmedAt:serverTimestamp(),confirmedBy:me.uid});
+  const isDel=(d.fulfilment||"delivery")==="delivery";if(isDel)t.set(doc(db,"deliveryOtps",id),{uid:d.uid,code:newCode(),orderId:id,createdAt:serverTimestamp()});
+  t.update(oref,{status:"confirmed",...(isDel?{otpRequired:true}:{}),items,subtotal:sub,deliveryFee:fee,total,paid:!!w,confirmedAt:serverTimestamp(),confirmedBy:me.uid});
  });
 }
 async function cancelOrder(o){
@@ -374,7 +390,8 @@ async function processSub(s,date){
   t.set(iref,{reserved:(i.exists()?i.data().reserved||0:0)+s.qty},{merge:true});
   t.set(doc(db,"slotCounts",date+"_"+hh),{n:(cc.exists()?cc.data().n:0)+1,lastOrderId:oref.id,date,hh});
   if(hh!==hh0)t.set(doc(collection(db,"notifications")),{uid:s.uid,title:"Delivery time changed",body:"Your "+p.data().name+" delivery on "+date+" moved to "+slotLabel(hh)+" because your slot was full.",createdAt:serverTimestamp()});
-  t.set(oref,{...base,items,subtotal:sub,deliveryFee:fee,total,paid:true,slot:slotLabel(hh),slotKey:hh,status:"confirmed",confirmedAt:serverTimestamp(),confirmedBy:me.uid});return"ok";
+  t.set(doc(db,"deliveryOtps",oref.id),{uid:s.uid,code:newCode(),orderId:oref.id,createdAt:serverTimestamp()});
+  t.set(oref,{...base,otpRequired:true,items,subtotal:sub,deliveryFee:fee,total,paid:true,slot:slotLabel(hh),slotKey:hh,status:"confirmed",confirmedAt:serverTimestamp(),confirmedBy:me.uid});return"ok";
  });
 }
 $("genB").onclick=async e=>{
@@ -407,6 +424,53 @@ async function calls(){
 }
 document.querySelector(".shell").addEventListener("click",async e=>{const b=e.target.closest('[data-a="called"]');if(!b)return;
  try{const c=callMap[b.dataset.c];await Promise.all(c.os.filter(o=>!o.calledAt).map(o=>updateDoc(doc(db,"orders",o.id),{calledAt:serverTimestamp(),calledBy:me.uid,calledByName:me.name})));audit("recharge.called",b.dataset.c);calls();toast("Marked as called")}catch(err){toast("Couldn't save. Try again.")}});
+
+/* ---- order alarm: rings until someone taps Stop (phone and PC) ---- */
+const ALM={muted:false,unlocked:false,active:false,loop:true,ac:null,master:null,timer:null,stopAt:0,wl:null,flash:null,title:document.title,view:"",seen:{},first:true};
+try{ALM.muted=localStorage.getItem("jjAlarmMuted")==="1"}catch(e){}
+document.body.classList.add("alm");
+function almPill(){const p=$("alarmPill");p.className=ALM.muted?"off":ALM.unlocked?"on":"wait";p.textContent=ALM.muted?"Alarm off":ALM.unlocked?"Alarm on":"Click to enable alarm"}
+function almState(){const was=ALM.unlocked;ALM.unlocked=ALM.ac.state==="running";almPill();
+ if(ALM.unlocked&&!was){if(!ALM.muted)keepAwake();if(ALM.active){$("alS").textContent=$("alS").textContent.replace(/ · Click anywhere.*/,"");sound()}}}
+function almCtx(){if(!ALM.ac){ALM.ac=new(window.AudioContext||window.webkitAudioContext)();ALM.ac.onstatechange=almState;almState()}return ALM.ac}
+function almUnlock(){try{almCtx().resume()}catch(e){}}
+/* Beeps are scheduled on the audio clock, so browsers can't slow them down in a background tab. */
+function beep(dest,t,f,d){const a=ALM.ac,o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.setValueAtTime(.35,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d)}
+function silence(){if(ALM.master){try{ALM.master.gain.setValueAtTime(0,ALM.ac.currentTime);ALM.master.disconnect()}catch(e){}ALM.master=null}}
+function ringLoop(sec){try{const a=almCtx();silence();const m=a.createGain();m.connect(a.destination);ALM.master=m;const t0=a.currentTime+.05;
+ for(let k=0;k*2.6<sec;k++)[880,1175,880,1175].forEach((f,i)=>beep(m,t0+k*2.6+i*.24,f,.2));
+ if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}
+function sound(){if(!ALM.active||ALM.muted||!ALM.unlocked)return;ringLoop(ALM.loop?180:2.4);clearInterval(ALM.timer);
+ if(ALM.loop){ALM.stopAt=Date.now()+18e4;ALM.timer=setInterval(()=>{Date.now()>ALM.stopAt?alarmStop():navigator.vibrate&&navigator.vibrate([300,120,300])},2600)}}
+async function keepAwake(){try{if("wakeLock"in navigator&&!ALM.wl){ALM.wl=await navigator.wakeLock.request("screen");ALM.wl.addEventListener("release",()=>ALM.wl=null)}}catch(e){}}
+const askNotif=()=>{try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}};
+function notify(t,b){if(!("Notification"in window)||Notification.permission!=="granted")return;
+ const o={body:b,icon:"icon-192.png",badge:"icon-192.png",tag:"jj-alarm",renotify:true,requireInteraction:true,vibrate:[300,120,300,120,300]};
+ const plain=()=>{try{new Notification(t,o)}catch(e){}};
+ if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,o):plain()).catch(plain);else plain()}
+function alarmStart(t,b,view,loop=true){
+ $("alT").textContent=t;$("alS").textContent=b+(ALM.unlocked||ALM.muted?"":" · Click anywhere to turn the sound on");
+ ALM.view=view;ALM.active=true;ALM.loop=loop;$("alarm").classList.add("on");sound();
+ clearInterval(ALM.flash);let on=false;ALM.flash=setInterval(()=>{document.title=(on=!on)?"● "+t:ALM.title},800);
+ if(document.hidden||!document.hasFocus())notify(t,b)}
+function alarmStop(){ALM.active=false;clearInterval(ALM.timer);ALM.timer=null;clearInterval(ALM.flash);silence();document.title=ALM.title;$("alarm").classList.remove("on")}
+$("alStop").onclick=alarmStop;$("alView").onclick=()=>{alarmStop();location.hash=ALM.view};
+$("alarmPill").onclick=()=>{askNotif();
+ if(!ALM.unlocked){ALM.muted=false;try{localStorage.removeItem("jjAlarmMuted")}catch(e){}almUnlock();setTimeout(()=>{if(ALM.unlocked){ringLoop(2.4)}},150);almPill();return}
+ ALM.muted=!ALM.muted;try{localStorage.setItem("jjAlarmMuted",ALM.muted?"1":"0")}catch(e){}
+ if(ALM.muted)silence();else{ringLoop(2.4);keepAwake();if(ALM.active)sound()}almPill()};
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,e=>{askNotif();if(!ALM.unlocked&&!(e.target.closest&&e.target.closest("#alarmPill")))almUnlock()},{passive:true}));
+addEventListener("keydown",e=>{if(e.key==="Escape")alarmStop()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ALM.unlocked&&!ALM.muted)keepAwake()});
+almCtx();almPill();
+/* Store: ring when a new order request arrives */
+function almStore(){
+ onSnapshot(query(collection(db,"orders"),where("status","==","requested")),s=>{
+  if(ALM.first){ALM.first=false;if(s.size)alarmStart("Orders waiting",s.size+" new order"+(s.size>1?"s":"")+" to accept","orders",false);return}
+  const add=s.docChanges().filter(c=>c.type==="added");
+  if(add.length){const o=add[0].doc.data(),k={delivery:"Delivery",pickup:"Pickup",dinein:"Dine in"}[o.fulfilment||"delivery"];
+   alarmStart("New order",o.customerName+" · "+k+" · "+s.size+" waiting","orders")}
+ },()=>{})}
 onAuthStateChanged(auth,async u=>{
  if(!u)return location.replace("login.html");
  if(Date.now()-new Date(u.metadata.lastSignInTime)>60*864e5){await signOut(auth);return location.replace("login.html")}

@@ -134,6 +134,20 @@ nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
 <div class="dr" id="dFail" role="dialog" aria-label="Delivery failed"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Delivery failed</h2><p style="color:var(--mu)">Tell the store what happened.</p>
 <label for="fr">Reason</label><select id="fr"><option>Customer not at home</option><option>Customer not reachable</option><option>Wrong or incomplete address</option><option>Customer refused the order</option><option>Other</option></select>
 <label for="fn">Note (optional)</label><input id="fn"><button class="btn dn full" id="fGo" style="margin-top:22px">Mark as failed</button></div>
+<style>
+#alarmPill{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;border:1px solid rgba(255,255,255,.14);background:rgba(24,16,11,.9);color:#A89888;font:600 .78rem Inter,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+#alarmPill:before{content:"";width:8px;height:8px;border-radius:50%;background:#A89888}
+#alarmPill.on{color:#5EE0A0}#alarmPill.on:before{background:#5EE0A0;box-shadow:0 0 0 4px rgba(94,224,160,.2)}
+#alarmPill.wait{color:#FFB547;animation:pl 1.6s infinite}#alarmPill.wait:before{background:#FFB547}
+@keyframes pl{50%{box-shadow:0 0 0 6px rgba(255,181,71,.18)}}
+.alm .shell{padding-top:calc(58px + var(--pt))}
+#alarm{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-170%);width:min(460px,calc(100% - 24px));z-index:90;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#2A0F0A;border:1px solid #FF5C6C;box-shadow:0 30px 60px -20px #000;color:#F6EDE4;transition:transform .5s var(--ease)}
+#alarm.on{transform:translate(-50%,0);animation:ringp 1.1s infinite}
+@keyframes ringp{0%{box-shadow:0 0 0 0 rgba(255,92,108,.55),0 30px 60px -20px #000}80%,100%{box-shadow:0 0 0 16px rgba(255,92,108,0),0 30px 60px -20px #000}}
+#alarm .am{flex:1;min-width:0}#alarm b{display:block;font:800 1.05rem Manrope,sans-serif}#alarm span{color:#E8B9B0;font-size:.85rem}#alarm .aa{display:flex;flex-direction:column;gap:6px}
+</style>
+<button id="alarmPill" class="wait" aria-label="Order alarm">Tap to enable alarm</button>
+<div id="alarm" role="alertdialog" aria-live="assertive"><div class="am"><b id="alT">New order</b><span id="alS"></span></div><div class="aa"><button class="btn sm" id="alView">View</button><button class="btn dn sm" id="alStop">Stop alarm</button></div></div>
 <div class="cm" id="dlg"><div><h3 id="dt"></h3><div id="dm" style="color:var(--mu);margin-top:8px"></div><div class="acts"><button class="btn gh" id="no">Cancel</button><button class="btn" id="yes">Confirm</button></div></div></div>
 <div id="toast" role="status"></div>
 <style>
@@ -199,7 +213,8 @@ const feeFor=(S,sub)=>{let f=0;[...S.tiers].sort((a,b)=>a.min-b.min).forEach(t=>
 
 /* Live updates: re-run a loader whenever a collection changes (first snapshot skipped, loaders already ran). */
 function watch(col,fn,...c){let first=true,t;return onSnapshot(query(collection(db,col),...c,limit(200)),()=>{if(first){first=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
-let rows=[],failId=null;
+const newCode=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
+let rows=[],failId=null,OTPV={},pendingRender=false;
 const NEXTD={assigned:["picked_up","Picked up"],picked_up:["out_for_delivery","Out for delivery"],out_for_delivery:["delivered","Delivered"]};
 const LOG={picked_up:"pickedUpAt",out_for_delivery:"outForDeliveryAt",delivered:"deliveredAt"};
 const BLD=["Height","Horizon","Cascade","Downtown","Harmony","Fresco","Garden","Vista"];
@@ -207,15 +222,16 @@ const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 const startMs=o=>o.deliveryDate&&o.slotKey!=null?new Date(o.deliveryDate+"T"+String(o.slotKey).padStart(2,"0")+":00:00").getTime():Infinity;
 const dayLabel=o=>{if(!o.deliveryDate)return"No date";const t=dstr(new Date()),m=dstr(new Date(Date.now()+864e5));return(o.deliveryDate===t?"Today":o.deliveryDate===m?"Tomorrow":o.deliveryDate)+(o.slot?" · "+o.slot:"")};
 async function boot(){$("hello").textContent="Hey, "+me.name.split(" ")[0];
- onSnapshot(query(collection(db,"orders"),where("deliveryEmail","==",me.email),limit(100)),s=>{rows=newest(s.docs.map(d=>({id:d.id,...d.data()})));render()},()=>{$("todo").innerHTML=empty("Couldn't load your deliveries. Refresh to try again.")});
+ onSnapshot(query(collection(db,"orders"),where("deliveryEmail","==",me.email),limit(100)),s=>{rows=newest(s.docs.map(d=>({id:d.id,...d.data()})));render();almDelivery(s)},()=>{$("todo").innerHTML=empty("Couldn't load your deliveries. Refresh to try again.")});
  setInterval(()=>{if(rows.length)render()},60000)}
 function card(o,urgent){const a=o.address||{},n=NEXTD[o.status];return `<div class="glass" style="margin:0${urgent?";border-color:rgba(255,92,108,.5)":""}"><div class="acts" style="justify-content:space-between"><strong style="font-size:1.1rem">${esc(o.customerName)}</strong><span class="chip">${esc(o.status.replace(/_/g," "))}</span></div>
  <div class="acts" style="margin-top:4px">${urgent?`<span class="chip off">Urgent</span>`:""}${o.kind==="subscription"?`<span class="chip">Subscription</span>`:""}<span class="chip ${urgent?"off":"ok"}">${esc(dayLabel(o))}</span></div>
  <div class="kv"><span>Address</span><b style="text-align:right">${esc(a.buildingName)} ${esc(a.buildingNumber)}, Floor ${esc(a.floorNumber)}, Flat ${esc(a.flatNumber)}</b></div>
  <div class="kv"><span>Items</span><b style="text-align:right">${(o.items||[]).map(i=>esc(i.qty)+" × "+esc(i.name)).join(", ")}</b></div>
  ${o.notes?`<div class="kv"><span>Note</span><b>${esc(o.notes)}</b></div>`:""}${o.payment==="cod"?`<div class="kv"><span>Collect</span><b style="color:var(--am)">₹${esc(o.total)}</b></div>`:`<div class="kv"><span>Payment</span><b>Paid from wallet</b></div>`}
- <div class="acts" style="margin-top:14px"><a class="btn gh" href="tel:${esc(o.phone)}">Call</a>${o.payment==="cod"?`<button class="btn gh" data-a="qr" data-id="${o.id}">UPI QR</button>`:""}<button class="btn" data-a="adv" data-id="${o.id}" data-s="${n[0]}" style="flex:1">${n[1]}</button><button class="btn dn" data-a="fail" data-id="${o.id}">Failed</button></div></div>`}
+ ${o.status==="out_for_delivery"&&o.otpRequired?`<div class="glass" style="margin:12px 0 0;padding:14px"><div class="acts" style="justify-content:space-between"><b>Customer OTP</b><button class="btn gh sm" data-a="otp" data-id="${o.id}">${o.otpSentAt?"Resend OTP":"Send OTP"}</button></div><input class="otpin" data-id="${o.id}" inputmode="numeric" maxlength="6" placeholder="6-digit OTP from the customer" value="${esc(OTPV[o.id]||"")}" style="margin-top:10px">${o.otpSentAt?`<small style="color:var(--mu)">OTP sent ${when(o.otpSentAt)}</small>`:`<small style="color:var(--mu)">Tap Send OTP, then ask the customer for the code.</small>`}</div>`:""}<div class="acts" style="margin-top:14px"><a class="btn gh" href="tel:${esc(o.phone)}">Call</a>${o.payment==="cod"?`<button class="btn gh" data-a="qr" data-id="${o.id}">UPI QR</button>`:""}<button class="btn" data-a="adv" data-id="${o.id}" data-s="${n[0]}" style="flex:1">${n[1]}</button><button class="btn dn" data-a="fail" data-id="${o.id}">Failed</button></div></div>`}
 function render(){
+ if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("otpin")){pendingRender=true;return}
  const open=rows.filter(o=>NEXTD[o.status]).sort((a,b)=>startMs(a)-startMs(b)),dn=rows.filter(o=>!NEXTD[o.status]),now=Date.now();
  const urg=open.filter(o=>startMs(o)-now<=3600000),rest=open.filter(o=>!urg.includes(o));
  $("stats").innerHTML=`<div class="glass stat"><b class="big">${open.length}</b><span>To deliver</span></div><div class="glass stat"><b class="big">${urg.length}</b><span>Urgent</span></div><div class="glass stat"><b class="big">${rows.filter(o=>o.status==="delivered").length}</b><span>Delivered</span></div>`;
@@ -230,13 +246,66 @@ document.querySelector(".shell").addEventListener("click",async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;const{a,id}=b.dataset,o=rows.find(x=>x.id===id);
  try{
   if(a==="fail"){failId=id;openD("dFail")}
+  if(a==="otp"){await updateDoc(doc(db,"orders",id),{otpSentAt:serverTimestamp()});toast("OTP sent to the customer's app")}
   if(a==="qr"){$("qa").textContent="Collect ₹"+o.total+" from "+o.customerName;openD("dQr")}
   if(a==="adv"){const s=b.dataset.s;
-   if(s==="delivered"){const cod=o.payment==="cod";if(!await ask("Confirm delivery",cod?`Collect <b>₹${esc(o.total)}</b> before you confirm.`:"Confirm this order was handed over.","Delivered"))return;
-    return setStatus(id,s,{deliveredAt:serverTimestamp(),...(cod?{codCollected:o.total}:{})}).then(()=>toast("Delivered. Nice work."))}
+   if(s==="delivered"){const cod=o.payment==="cod",code=(OTPV[id]||"").trim();
+    if(o.otpRequired&&!/^\d{6}$/.test(code))return toast("Enter the 6-digit OTP the customer gives you.");
+    if(!await ask("Confirm delivery",cod?`Collect <b>₹${esc(o.total)}</b> before you confirm.`:"Confirm this order was handed over.","Delivered"))return;
+    try{await setStatus(id,s,{deliveredAt:serverTimestamp(),...(cod?{codCollected:o.total}:{}),...(o.otpRequired?{otpEntered:code}:{})});delete OTPV[id];toast("Delivered. Nice work.")}
+    catch(er){toast(o.otpRequired&&er.code==="permission-denied"?"That OTP is wrong. Ask the customer to check it.":"Couldn't update. Check your connection and try again.")}
+    return}
    await setStatus(id,s,{[LOG[s]]:serverTimestamp()});toast("Updated")}
  }catch(err){toast("Couldn't update. Check your connection and try again.")}
 });
+
+/* ---- order alarm: rings until someone taps Stop (phone and PC) ---- */
+const ALM={muted:false,unlocked:false,active:false,loop:true,ac:null,master:null,timer:null,stopAt:0,wl:null,flash:null,title:document.title,view:"",seen:{},first:true};
+try{ALM.muted=localStorage.getItem("jjAlarmMuted")==="1"}catch(e){}
+document.body.classList.add("alm");
+function almPill(){const p=$("alarmPill");p.className=ALM.muted?"off":ALM.unlocked?"on":"wait";p.textContent=ALM.muted?"Alarm off":ALM.unlocked?"Alarm on":"Click to enable alarm"}
+function almState(){const was=ALM.unlocked;ALM.unlocked=ALM.ac.state==="running";almPill();
+ if(ALM.unlocked&&!was){if(!ALM.muted)keepAwake();if(ALM.active){$("alS").textContent=$("alS").textContent.replace(/ · Click anywhere.*/,"");sound()}}}
+function almCtx(){if(!ALM.ac){ALM.ac=new(window.AudioContext||window.webkitAudioContext)();ALM.ac.onstatechange=almState;almState()}return ALM.ac}
+function almUnlock(){try{almCtx().resume()}catch(e){}}
+/* Beeps are scheduled on the audio clock, so browsers can't slow them down in a background tab. */
+function beep(dest,t,f,d){const a=ALM.ac,o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.setValueAtTime(.35,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d)}
+function silence(){if(ALM.master){try{ALM.master.gain.setValueAtTime(0,ALM.ac.currentTime);ALM.master.disconnect()}catch(e){}ALM.master=null}}
+function ringLoop(sec){try{const a=almCtx();silence();const m=a.createGain();m.connect(a.destination);ALM.master=m;const t0=a.currentTime+.05;
+ for(let k=0;k*2.6<sec;k++)[880,1175,880,1175].forEach((f,i)=>beep(m,t0+k*2.6+i*.24,f,.2));
+ if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}}
+function sound(){if(!ALM.active||ALM.muted||!ALM.unlocked)return;ringLoop(ALM.loop?180:2.4);clearInterval(ALM.timer);
+ if(ALM.loop){ALM.stopAt=Date.now()+18e4;ALM.timer=setInterval(()=>{Date.now()>ALM.stopAt?alarmStop():navigator.vibrate&&navigator.vibrate([300,120,300])},2600)}}
+async function keepAwake(){try{if("wakeLock"in navigator&&!ALM.wl){ALM.wl=await navigator.wakeLock.request("screen");ALM.wl.addEventListener("release",()=>ALM.wl=null)}}catch(e){}}
+const askNotif=()=>{try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}};
+function notify(t,b){if(!("Notification"in window)||Notification.permission!=="granted")return;
+ const o={body:b,icon:"icon-192.png",badge:"icon-192.png",tag:"jj-alarm",renotify:true,requireInteraction:true,vibrate:[300,120,300,120,300]};
+ const plain=()=>{try{new Notification(t,o)}catch(e){}};
+ if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,o):plain()).catch(plain);else plain()}
+function alarmStart(t,b,view,loop=true){
+ $("alT").textContent=t;$("alS").textContent=b+(ALM.unlocked||ALM.muted?"":" · Click anywhere to turn the sound on");
+ ALM.view=view;ALM.active=true;ALM.loop=loop;$("alarm").classList.add("on");sound();
+ clearInterval(ALM.flash);let on=false;ALM.flash=setInterval(()=>{document.title=(on=!on)?"● "+t:ALM.title},800);
+ if(document.hidden||!document.hasFocus())notify(t,b)}
+function alarmStop(){ALM.active=false;clearInterval(ALM.timer);ALM.timer=null;clearInterval(ALM.flash);silence();document.title=ALM.title;$("alarm").classList.remove("on")}
+$("alStop").onclick=alarmStop;$("alView").onclick=()=>{alarmStop();location.hash=ALM.view};
+$("alarmPill").onclick=()=>{askNotif();
+ if(!ALM.unlocked){ALM.muted=false;try{localStorage.removeItem("jjAlarmMuted")}catch(e){}almUnlock();setTimeout(()=>{if(ALM.unlocked){ringLoop(2.4)}},150);almPill();return}
+ ALM.muted=!ALM.muted;try{localStorage.setItem("jjAlarmMuted",ALM.muted?"1":"0")}catch(e){}
+ if(ALM.muted)silence();else{ringLoop(2.4);keepAwake();if(ALM.active)sound()}almPill()};
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,e=>{askNotif();if(!ALM.unlocked&&!(e.target.closest&&e.target.closest("#alarmPill")))almUnlock()},{passive:true}));
+addEventListener("keydown",e=>{if(e.key==="Escape")alarmStop()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ALM.unlocked&&!ALM.muted)keepAwake()});
+almCtx();almPill();
+/* Delivery: ring when an order is assigned to this delivery boy */
+function almDelivery(s){
+ const cur={};s.docs.forEach(d=>cur[d.id]=d.data().status);
+ if(ALM.first){ALM.first=false;ALM.seen=cur;const n=Object.values(cur).filter(x=>x==="assigned").length;if(n)alarmStart("Deliveries waiting",n+" assigned to you","today",false);return}
+ const fresh=s.docs.filter(d=>d.data().status==="assigned"&&ALM.seen[d.id]!=="assigned");ALM.seen=cur;
+ if(fresh.length){const o=fresh[0].data(),a=o.address||{};alarmStart("New delivery",(a.buildingName||"")+" "+(a.buildingNumber||"")+", Flat "+(a.flatNumber||"")+(o.slot?" · "+o.slot:""),"today")}}
+
+document.querySelector(".shell").addEventListener("input",e=>{const i=e.target.closest&&e.target.closest(".otpin");if(i){i.value=i.value.replace(/\D/g,"");OTPV[i.dataset.id]=i.value}});
+document.querySelector(".shell").addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(render,50)}});
 onAuthStateChanged(auth,async u=>{
  if(!u)return location.replace("login.html");
  if(Date.now()-new Date(u.metadata.lastSignInTime)>60*864e5){await signOut(auth);return location.replace("login.html")}

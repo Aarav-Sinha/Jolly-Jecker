@@ -166,6 +166,11 @@ nav button.on{background:rgba(255,122,26,.16);color:#FFB070;font-weight:700}
 <div style="max-width:560px;--i:3"><button class="btn gh full" id="pwaBtn" style="display:none;margin-bottom:12px">Install app on this device</button><button class="btn dn full" id="lo"><svg class="i"><use href="#i-out"/></svg>Log out</button><p style="color:var(--mu);margin-top:22px;font-size:.85rem;text-align:center">Store <a href="tel:8420052311" style="color:inherit">8420052311</a> · <a href="https://www.instagram.com/jollyjeckeradda/" target="_blank" rel="noopener" style="color:inherit">@jollyjeckeradda</a><br>Developed by Aarav Sinha</p></div></section>
 </div>
 <div class="back" id="back"></div>
+<style>
+#otp{position:fixed;left:50%;top:calc(12px + var(--pt));transform:translate(-50%,-170%);width:min(440px,calc(100% - 24px));z-index:88;padding:18px;border-radius:22px;background:linear-gradient(180deg,#2B1608,#1d0f07);border:1px solid #FF9A3D;box-shadow:0 30px 60px -20px #000;transition:transform .5s var(--ease);text-align:center}
+#otp.on{transform:translate(-50%,0)}#otp small{color:#E0B994}#otp .code{font:800 2.6rem Manrope,sans-serif;letter-spacing:.14em;margin:6px 0;color:#FFB070}
+</style>
+<div id="otp" role="alertdialog" aria-live="assertive"><small>Delivery OTP</small><div class="code" id="otpC">——</div><small id="otpS"></small><br><button class="btn gh sm" id="otpX" style="margin-top:12px">Got it</button></div>
 <div class="dr" id="dCart" role="dialog" aria-label="Your cart"><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Your cart</h2><p style="color:var(--mu)">The store confirms final prices and stock when it accepts your order.</p>
 <div id="lines" style="margin-top:12px"></div>
 <div id="co" style="display:none">
@@ -254,6 +259,7 @@ const feeFor=(S,sub)=>{let f=0;[...S.tiers].sort((a,b)=>a.min-b.min).forEach(t=>
 
 /* Live updates: re-run a loader whenever a collection changes (first snapshot skipped, loaders already ran). */
 function watch(col,fn,...c){let first=true,t;return onSnapshot(query(collection(db,col),...c,limit(200)),()=>{if(first){first=false;return}clearTimeout(t);t=setTimeout(fn,250)},()=>{})}
+const newCode=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 let prods=[],stock={},cats=[],cat="all",cart={},wallet=0,subs=[],cur=null,subP=null,S=DEF,ful="delivery",selDate=null,selSlot=null,subSlot=null,unS=null,slotCounts={};
 try{cart=JSON.parse(localStorage.getItem("jjcart")||"{}")}catch(e){}
 const saveCart=()=>{try{localStorage.setItem("jjcart",JSON.stringify(cart))}catch(e){}};
@@ -354,7 +360,7 @@ async function boot(){
  drawState();setInterval(()=>{drawState();if($("dCart").classList.contains("on"))renderSlots()},60000);
  await loadShop();watch("products",loadShop,where("active","==",true));watch("inventory",loadShop);watch("categories",loadShop);
  const mine=where("uid","==",me.uid);
- loadOrders();watch("orders",loadOrders,mine);loadSubs();watch("subscriptions",loadSubs,mine);loadTx();watch("walletTransactions",loadTx,mine);loadAlerts();watch("notifications",loadAlerts,mine);
+ loadOrders();watch("orders",loadOrders,mine);loadSubs();watch("subscriptions",loadSubs,mine);loadTx();watch("walletTransactions",loadTx,mine);loadAlerts();watch("notifications",loadAlerts,mine);otpWatch();
 }
 onAuthStateChanged(auth,async u=>{
  if(!u)return location.replace("login.html");
@@ -387,4 +393,24 @@ $("saveAddr").onclick=e=>run(e.target,"Saving…",async()=>{
  await updateDoc(doc(db,"users",me.uid),{address,hasMyGate:mg});me.address=address;me.hasMyGate=mg;setAddr();
  await Promise.all(subs.filter(s=>s.status!=="cancelled").map(s=>updateDoc(doc(db,"subscriptions",s.id),{address})));
  toast("Address updated")});
+
+/* ---- delivery OTP: shown here when the delivery boy taps "Send OTP" ---- */
+let otpOrders=[],otps={},otpSeen={},otpReady=false,otpHide={},octx=null;
+const otpGrp=c=>c.slice(0,3)+" "+c.slice(3);
+function otpWatch(){
+ onSnapshot(query(collection(db,"deliveryOtps"),where("uid","==",me.uid)),s=>{otps={};s.docs.forEach(d=>otps[d.id]=d.data().code);otpDraw()},()=>{});
+ onSnapshot(query(collection(db,"orders"),where("uid","==",me.uid),where("status","==","out_for_delivery")),s=>{
+  const rows=s.docs.map(d=>({id:d.id,...d.data()}));let ring=null;
+  rows.forEach(o=>{const t=o.otpSentAt&&o.otpSentAt.toMillis?o.otpSentAt.toMillis():0;if(t&&otpSeen[o.id]!==t){if(otpReady)ring=o;otpSeen[o.id]=t;otpHide[o.id]=false}});
+  otpOrders=rows;otpReady=true;otpDraw();if(ring)otpAlert(ring)},()=>{})}
+function otpDraw(){const o=otpOrders.find(x=>x.otpSentAt&&x.otpRequired&&otps[x.id]&&!otpHide[x.id]),el=$("otp");
+ if(!o){el.classList.remove("on");return}
+ $("otpC").textContent=otpGrp(otps[o.id]);$("otpS").textContent="Give this code to "+(o.deliveryName||"your delivery boy")+" only when you have your order.";el.dataset.id=o.id;el.classList.add("on")}
+$("otpX").onclick=()=>{otpHide[$("otp").dataset.id]=true;otpDraw()};
+function chime(){try{if(!octx||octx.state!=="running")return;const t=octx.currentTime;[784,988,1319].forEach((f,i)=>{const o=octx.createOscillator(),g=octx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.18);g.gain.linearRampToValueAtTime(.3,t+i*.18+.02);g.gain.linearRampToValueAtTime(0,t+i*.18+.5);o.connect(g);g.connect(octx.destination);o.start(t+i*.18);o.stop(t+i*.18+.55)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function otpAlert(o){chime();if(document.hidden||!document.hasFocus()){
+ if(!("Notification"in window)||Notification.permission!=="granted")return;
+ const body=otps[o.id]?"Your delivery code is "+otpGrp(otps[o.id])+". Share it only when you receive your order.":"Your delivery boy is asking for the OTP. Open Jolly Jecker.",opt={body,icon:"icon-192.png",badge:"icon-192.png",tag:"jj-otp",renotify:true,requireInteraction:true,vibrate:[200,100,200]},plain=()=>{try{new Notification("Delivery OTP",opt)}catch(e){}};
+ if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification("Delivery OTP",opt):plain()).catch(plain);else plain()}}
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{try{if(!octx)octx=new(window.AudioContext||window.webkitAudioContext)();if(octx.state==="suspended")octx.resume();if("Notification"in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}},{passive:true}));
 </script></body></html>
